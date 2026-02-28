@@ -1,178 +1,363 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { MOCK_SCHEMES } from "@/data/schemes";
+import { supabase } from "@/lib/supabase";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, FileText, ArrowLeft, Mic } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { ArrowLeft, Building2, CheckCircle2, ChevronRight, FileStack, Globe, Info, LayoutList, MapPin, Bookmark } from "lucide-react";
 
 export default function SchemeDetailsPage() {
     const params = useParams();
     const router = useRouter();
-    const scheme = (MOCK_SCHEMES as any[]).find(s => s.id === params.id);
-    const [applying, setApplying] = useState(false);
+    const id = params.id as string;
 
-    if (!scheme) return <div className="p-8">Scheme not found</div>;
+    const [scheme, setScheme] = useState<any>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [activeSection, setActiveSection] = useState("details");
+    const [isBookmarked, setIsBookmarked] = useState(false);
+    const [isBookmarking, setIsBookmarking] = useState(false);
 
-    const { language } = useLanguage();
-    const [isSpeaking, setIsSpeaking] = useState(false);
+    useEffect(() => {
+        async function fetchScheme() {
+            if (!id) return;
+            try {
+                const { data, error } = await supabase
+                    .from('schemes')
+                    .select('*')
+                    .eq('id', id)
+                    .single();
 
-    const handleApply = () => {
-        setApplying(true);
-        // Simulate API call
-        setTimeout(() => {
-            setApplying(false);
-            toast.success("Application Submitted Successfully!", {
-                description: "Reference ID: APP-2024-8892",
-                duration: 5000,
-            });
-            // router.push("/dashboard"); // Optional redirect
-        }, 2000);
+                if (error) {
+                    console.error("Error fetching scheme:", error);
+                } else if (data) {
+                    // Normalize tags
+                    let parsedTags: string[] = [];
+                    try {
+                        if (Array.isArray(data.tags)) {
+                            parsedTags = data.tags.filter((t: any) => typeof t === 'string' && t.trim() !== '');
+                        } else if (typeof data.tags === 'string' && data.tags.trim() !== '') {
+                            const parsedOptions = JSON.parse(data.tags);
+                            if (Array.isArray(parsedOptions)) {
+                                parsedTags = parsedOptions.filter(t => typeof t === 'string' && t.trim() !== '');
+                            }
+                        }
+                    } catch (e) {
+                        try { parsedTags = [data.tags.trim()]; } catch (e) { }
+                    }
+                    setScheme({ ...data, tags: parsedTags });
+                }
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchScheme();
+    }, [id]);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const sections = ["details", "eligibility", "documents", "application-process"];
+            let current = "details";
+
+            for (const section of sections) {
+                const element = document.getElementById(section);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    // If the top of the section is near the top of the viewport
+                    if (rect.top <= 150) {
+                        current = section;
+                    }
+                }
+            }
+            setActiveSection(current);
+        };
+
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    useEffect(() => {
+        const checkBookmark = async () => {
+            const farmerId = localStorage.getItem('krushiFarmerId');
+            if (!farmerId || !id) return;
+            const { data } = await supabase
+                .from('activities')
+                .select('*')
+                .eq('farmer_id', farmerId)
+                .eq('scheme_id', id)
+                .maybeSingle(); // maybeSingle instead of single so it doesn't throw if not found
+            if (data) setIsBookmarked(true);
+        };
+        checkBookmark();
+    }, [id]);
+
+    const handleBookmark = async () => {
+        const farmerId = localStorage.getItem('krushiFarmerId');
+        if (!farmerId) {
+            router.push('/login');
+            return;
+        }
+        setIsBookmarking(true);
+        if (isBookmarked) {
+            await supabase.from('activities').delete().eq('farmer_id', farmerId).eq('scheme_id', id);
+            setIsBookmarked(false);
+        } else {
+            await supabase.from('activities').insert([{ farmer_id: farmerId, scheme_id: id, action_type: 'Saved' }]);
+            setIsBookmarked(true);
+        }
+        setIsBookmarking(false);
     };
 
-    const handleSpeak = () => {
-        if ('speechSynthesis' in window) {
-            if (isSpeaking) {
-                window.speechSynthesis.cancel();
-                setIsSpeaking(false);
-                return;
-            }
-
-            // 1. Capture text from DOM immediately
-            const nameEl = document.getElementById('scheme-name');
-            const descEl = document.getElementById('scheme-desc');
-            const benefitEl = document.getElementById('scheme-benefit');
-
-            const name = nameEl?.innerText || scheme.name;
-            const desc = descEl?.innerText || scheme.description;
-            const benefit = benefitEl?.innerText || scheme.benefitValue;
-
-            // 2. Clean text, remove "Benefit" label
-            const text = `${name}. ${benefit}. ${desc}`;
-            const utterance = new SpeechSynthesisUtterance(text);
-
-            // 3. Robust Voice Selection with Devanagari Fallback
-            const langCode = language;
-            const targetLang = langCode === 'en' ? 'en-IN' : `${langCode}-IN`; // e.g. hi-IN
-            utterance.lang = targetLang;
-
-            const voices = window.speechSynthesis.getVoices();
-
-            // Languages that can use Hindi voice as fallback (Devanagari script)
-            const useHindiFallback = ['mr', 'bho', 'mai', 'kok', 'ne'].includes(langCode);
-
-            let matchingVoice =
-                voices.find(v => v.lang === targetLang) ||
-                voices.find(v => v.lang.startsWith(langCode));
-
-            // Fallback to Hindi voice for Devanagari languages if native voice missing
-            if (!matchingVoice && useHindiFallback) {
-                matchingVoice = voices.find(v => v.lang === 'hi-IN') || voices.find(v => v.lang.startsWith('hi'));
-            }
-
-            if (matchingVoice) {
-                utterance.voice = matchingVoice;
-            }
-
-            utterance.onend = () => setIsSpeaking(false);
-            utterance.onerror = () => setIsSpeaking(false);
-
-            setIsSpeaking(true);
-            window.speechSynthesis.speak(utterance);
+    const scrollTo = (id: string) => {
+        const element = document.getElementById(id);
+        if (element) {
+            const y = element.getBoundingClientRect().top + window.scrollY - 100;
+            window.scrollTo({ top: y, behavior: 'smooth' });
         }
     };
 
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7] dark:bg-slate-950 font-bold text-lg text-[#2E7D32]">
+                Loading scheme details...
+            </div>
+        );
+    }
+
+    if (!scheme) {
+        return (
+            <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDFBF7] dark:bg-slate-950 px-4">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">Scheme Not Found</h2>
+                <Button onClick={() => router.push('/schemes')}>Back to Schemes</Button>
+            </div>
+        );
+    }
+
     return (
-        <div className="min-h-screen bg-[#F5F5F0] p-4 pb-24">
-            <Button variant="ghost" className="mb-4 pl-0 hover:bg-transparent" onClick={() => router.back()}>
-                <ArrowLeft className="mr-2 h-5 w-5" /> Back
-            </Button>
-
-            <div className="space-y-6">
-                {/* Header Card */}
-                <Card className="p-6 border-t-4 border-green-600 shadow-lg">
-                    <Badge className="mb-2 bg-green-100 text-green-800 hover:bg-green-100">{scheme.ministry || scheme.type || "Government Scheme"}</Badge>
-                    <h1 id="scheme-name" className="text-2xl font-bold text-[#1A1A1A] mb-2">{scheme.name}</h1>
-                    <div className="flex items-baseline gap-2">
-                        <span id="scheme-benefit" className="text-3xl font-bold text-green-700">{scheme.benefitValue}</span>
-                        <span className="text-sm text-gray-500">{scheme.benefitType || scheme.category}</span>
+        <div className="min-h-screen flex flex-col font-sans bg-[#FDFBF7] dark:bg-slate-950">
+            {/* Header Area */}
+            <div className="bg-[#2E7D32] dark:bg-slate-900 text-white pt-8 pb-12 px-4 sm:px-6 lg:px-8 border-b dark:border-slate-800">
+                <div className="max-w-[1200px] mx-auto">
+                    {/* Breadcrumbs */}
+                    <div className="flex items-center gap-2 text-sm text-blue-100/70 mb-8 font-medium">
+                        <Link href="/" className="hover:text-white transition-colors">Home</Link>
+                        <ChevronRight className="w-4 h-4" />
+                        <Link href="/schemes" className="hover:text-white transition-colors">Schemes</Link>
+                        <ChevronRight className="w-4 h-4" />
+                        <span className="text-white truncate max-w-[200px] sm:max-w-md">{scheme.name}</span>
                     </div>
-                    {/* Hidden description for TTS to grab if needed, or grab from main desc below if it exists */}
-                </Card>
 
-                {/* Action Bar (Voice) */}
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        className={`flex-1 h-12 border-green-600 ${isSpeaking ? 'bg-green-100 text-green-800' : 'text-green-700'}`}
-                        onClick={handleSpeak}
+                    {/* Title & Meta */}
+                    <button
+                        onClick={() => router.back()}
+                        className="flex items-center text-blue-100/80 hover:text-white mb-6 text-sm font-semibold transition-colors w-fit"
                     >
-                        <Mic className={`mr-2 h-4 w-4 ${isSpeaking ? 'animate-pulse' : ''}`} />
-                        {isSpeaking ? 'Stop Listening' : 'Listen'}
-                    </Button>
-                    <Button variant="outline" className="flex-1 h-12">
-                        Read in Marathi
-                    </Button>
-                </div>
+                        <ArrowLeft className="w-4 h-4 mr-2" />
+                        Back
+                    </button>
 
-                {/* Explainability Panel (The USP) */}
-                <Card className="p-5 bg-blue-50 border-blue-100">
-                    <h3 className="font-bold text-blue-900 mb-3 flex items-center">
-                        <CheckCircle2 className="mr-2 h-5 w-5 text-blue-600" />
-                        Why you are eligible:
-                    </h3>
-                    <p id="scheme-desc" className="text-sm text-gray-700 mb-4">{scheme.description}</p>
-                    <ul className="space-y-3">
-                        <li className="flex items-start gap-3">
-                            <div className="mt-1 h-5 w-5 rounded-full bg-green-200 flex items-center justify-center shrink-0">
-                                <CheckCircle2 className="h-3 w-3 text-green-700" />
-                            </div>
-                            <span className="text-sm text-gray-700">Your land size (3 Acres) is within the limit of 5 Acres.</span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                            <div className="mt-1 h-5 w-5 rounded-full bg-green-200 flex items-center justify-center shrink-0">
-                                <CheckCircle2 className="h-3 w-3 text-green-700" />
-                            </div>
-                            <span className="text-sm text-gray-700">You belong to the <b>OBC</b> category.</span>
-                        </li>
-                        <li className="flex items-start gap-3">
-                            <div className="mt-1 h-5 w-5 rounded-full bg-green-200 flex items-center justify-center shrink-0">
-                                <CheckCircle2 className="h-3 w-3 text-green-700" />
-                            </div>
-                            <span className="text-sm text-gray-700">Scheme is active in <b>Nashik</b> district.</span>
-                        </li>
-                    </ul>
-                </Card>
+                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6 leading-tight max-w-4xl">
+                        {scheme.name}
+                    </h1>
 
-                {/* Documents Required */}
-                <div className="space-y-3">
-                    <h3 className="font-bold text-gray-900">Required Documents</h3>
-                    <div className="grid grid-cols-2 gap-3">
-                        {(scheme.docRequired || scheme.documents || []).map((doc: string, i: number) => (
-                            <div key={i} className="flex items-center gap-2 bg-white p-3 rounded-lg border shadow-sm">
-                                <FileText className="h-5 w-5 text-gray-400" />
-                                <span className="text-sm font-medium">{doc}</span>
+                    <div className="flex flex-wrap gap-x-8 gap-y-4 text-blue-50">
+                        <div className="flex items-center gap-2">
+                            <Building2 className="w-5 h-5 opacity-70" />
+                            <span className="font-medium">{scheme.ministry}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <MapPin className="w-5 h-5 opacity-70" />
+                            <span className="font-medium">{scheme.state === "All States (Central)" ? "Central Scheme" : scheme.state}</span>
+                        </div>
+                        {scheme.tags && scheme.tags.map((tag: string, i: number) => (
+                            <div key={`head-tag-${i}`} className="flex items-center gap-2">
+                                <span className="px-3 py-1 rounded-full border border-white/20 text-xs font-bold bg-white/10 uppercase tracking-wider">
+                                    {tag}
+                                </span>
                             </div>
                         ))}
                     </div>
                 </div>
-
             </div>
 
-            {/* Floating Apply Button */}
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
-                <Button
-                    size="lg"
-                    className="w-full text-lg h-14 bg-green-700 hover:bg-green-800 shadow-xl"
-                    onClick={handleApply}
-                    disabled={applying}
-                >
-                    {applying ? "Submitting Application..." : "Apply Now"}
-                </Button>
+            {/* Layout Grid */}
+            <div className="flex-1 max-w-[1200px] mx-auto w-full flex flex-col md:flex-row py-8 px-4 sm:px-6 lg:px-8 gap-8">
+
+                {/* Left Navigation Sidebar */}
+                <aside className="w-full md:w-64 flex-shrink-0">
+                    <div className="sticky top-24 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <nav className="flex flex-col">
+                            <button
+                                onClick={() => scrollTo('details')}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'details' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                            >
+                                <Info className="w-4 h-4" /> Details
+                            </button>
+                            <button
+                                onClick={() => scrollTo('eligibility')}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'eligibility' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                            >
+                                <CheckCircle2 className="w-4 h-4" /> Eligibility
+                            </button>
+                            <button
+                                onClick={() => scrollTo('documents')}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'documents' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                            >
+                                <FileStack className="w-4 h-4" /> Required Documents
+                            </button>
+                            <button
+                                onClick={() => scrollTo('application-process')}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'application-process' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                            >
+                                <LayoutList className="w-4 h-4" /> Application Process
+                            </button>
+                        </nav>
+                    </div>
+                </aside>
+
+                {/* Right Content Area */}
+                <main className="flex-1 min-w-0 space-y-8">
+
+                    {/* Details Section */}
+                    <section id="details" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
+                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
+                            <Info className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Details
+                        </h2>
+                        <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
+                            <p>{scheme.description}</p>
+
+                            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl border border-gray-100 dark:border-slate-800">
+                                    <p className="text-xs text-gray-500 mb-1 font-semibold uppercase tracking-wider">Benefit Type</p>
+                                    <p className="font-bold text-gray-900 dark:text-slate-200">{scheme.benefit_type || 'N/A'}</p>
+                                </div>
+                                <div className="bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl border border-gray-100 dark:border-slate-800">
+                                    <p className="text-xs text-gray-500 mb-1 font-semibold uppercase tracking-wider">Scheme Category</p>
+                                    <p className="font-bold text-gray-900 dark:text-slate-200">{scheme.category || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Eligibility Section */}
+                    <section id="eligibility" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
+                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
+                            <CheckCircle2 className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Eligibility Criteria
+                        </h2>
+
+                        <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-xl p-5 border border-blue-100 dark:border-blue-900/30 mb-8">
+                            <p className="text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
+                                {scheme.eligibility}
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-4">
+                                <div>
+                                    <p className="text-sm text-gray-500 mb-1 font-medium">Age Requirement</p>
+                                    <p className="font-bold text-gray-900 dark:text-slate-200 flex items-center gap-2">
+                                        <span className="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                                        {scheme.min_age} to {scheme.max_age} Years
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-sm text-gray-500 mb-1 font-medium">Gender Requirement</p>
+                                    <p className="font-bold text-gray-900 dark:text-slate-200 flex items-center gap-2">
+                                        <span className="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                                        {scheme.gender || "All Genders"}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-sm text-gray-500 mb-1 font-medium">Residence</p>
+                                    <p className="font-bold text-gray-900 dark:text-slate-200 flex items-center gap-2">
+                                        <span className="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                                        {Array.isArray(scheme.residence) ? scheme.residence.join(", ") : (scheme.residence || "Both")}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div>
+                                    <p className="text-sm text-gray-500 mb-1 font-medium">Caste Entitlement</p>
+                                    <div className="flex flex-wrap gap-2 mt-1">
+                                        {(Array.isArray(scheme.caste) ? scheme.caste : [scheme.caste]).flat().map((c: string, i: number) => c && (
+                                            <span key={`c-${i}`} className="px-3 py-1 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-slate-200 text-xs font-bold border border-gray-200 dark:border-slate-700">
+                                                {c}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="text-sm text-gray-500 mb-1 font-medium">Employment Status</p>
+                                    <div className="flex flex-wrap gap-2 mt-1">
+                                        {(Array.isArray(scheme.employment_status) ? scheme.employment_status : [scheme.employment_status]).flat().map((e: string, i: number) => e && (
+                                            <span key={`e-${i}`} className="px-3 py-1 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-slate-200 text-xs font-bold border border-gray-200 dark:border-slate-700">
+                                                {e}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Required Documents Section */}
+                    <section id="documents" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
+                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
+                            <FileStack className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Required Documents
+                        </h2>
+
+                        <div className="space-y-3">
+                            <ul className="list-disc list-inside space-y-2 text-gray-700 dark:text-gray-300">
+                                <li>Aadhaar Card (Mandatory for Authentication)</li>
+                                <li>Bank Passbook / Account Details</li>
+                                <li>Land Ownership Records (7/12 Extract, 8A)</li>
+                                <li>Recent Passport Size Photographs</li>
+                            </ul>
+                            <p className="text-sm text-gray-500 mt-4 italic">
+                                Note: Additional documents may be required based on your state and specific category during the application process.
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* Application Process */}
+                    <section id="application-process" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
+                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
+                            <LayoutList className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Application Process
+                        </h2>
+
+                        <div className="space-y-6">
+                            <div className="flex items-start gap-4 p-4 rounded-xl border border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50">
+                                <div className="p-2 rounded-full bg-white dark:bg-slate-700 shadow-sm">
+                                    <Globe className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-gray-900 dark:text-slate-200 mb-1">Application Mode</h3>
+                                    <p className="text-gray-600 dark:text-gray-400 text-sm">{scheme.application_mode || "Online Form"}</p>
+                                </div>
+                            </div>
+
+                            <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                                <button
+                                    onClick={() => router.push(`/login?redirect=/schemes/${id}/apply`)}
+                                    className="inline-flex items-center justify-center bg-[#2E7D32] hover:bg-[#1b5e20] text-white px-8 py-3 rounded-lg font-bold transition-colors shadow-sm flex-1 sm:flex-none"
+                                >
+                                    Apply for this Scheme <ChevronRight className="w-5 h-5 ml-2" />
+                                </button>
+
+                                <button
+                                    onClick={handleBookmark}
+                                    disabled={isBookmarking}
+                                    className={`inline-flex items-center justify-center px-8 py-3 rounded-lg font-bold transition-colors shadow-sm border-2 flex-1 sm:flex-none ${isBookmarked ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-500 border-amber-200 dark:border-amber-900/50 hover:bg-amber-100 dark:hover:bg-amber-900/40' : 'bg-white dark:bg-slate-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-800/50'}`}
+                                >
+                                    <Bookmark className={`w-5 h-5 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
+                                    {isBookmarked ? 'Bookmarked' : 'Save for Later'}
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
             </div>
         </div>
     );
