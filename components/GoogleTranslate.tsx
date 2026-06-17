@@ -129,7 +129,7 @@ export function GoogleTranslate() {
             {/* Our beautiful custom styled Dropdown Menu */}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <button className="flex items-center justify-center gap-2 bg-white dark:bg-slate-900 text-[#16824D] dark:text-green-500 border border-gray-200 dark:border-slate-800 px-3 py-2 rounded-md hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors shadow-sm outline-none font-bold">
+                    <button className="flex items-center justify-center gap-2 bg-transparent text-[#16824D] dark:text-green-500 px-3 py-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors outline-none font-bold">
                         <Languages className="w-4 h-4" />
                         <span className="font-deva px-1">{currentLangLabel}</span>
                     </button>

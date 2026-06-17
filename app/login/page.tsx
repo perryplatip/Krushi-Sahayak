@@ -194,7 +194,7 @@ function LoginContent() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDFBF7] dark:bg-slate-950 p-4 font-sans relative pb-24">
+        <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 p-4 font-sans relative pb-24">
             {/* Header/Back Link */}
             <div className="absolute top-8 left-8">
                 <Link
@@ -209,13 +209,13 @@ function LoginContent() {
             <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 p-8 sm:p-10">
 
                 <div className="text-center mb-8">
-                    <div className="mx-auto w-16 h-16 bg-[#2E7D32]/10 dark:bg-green-500/10 rounded-full flex items-center justify-center mb-4">
-                        {step === "role-selection" && <UserCircle2 className="w-8 h-8 text-[#2E7D32] dark:text-green-500" />}
-                        {step === "farmer-aadhaar" && <ShieldCheck className="w-8 h-8 text-[#2E7D32] dark:text-green-500" />}
-                        {step === "farmer-otp" && <MailCheck className="w-8 h-8 text-[#2E7D32] dark:text-green-500" />}
-                        {step === "admin-login" && <Shield className="w-8 h-8 text-[#2E7D32] dark:text-green-500" />}
+                    <div className="mx-auto w-16 h-16 bg-[#000080]/10 dark:bg-blue-500/10 rounded-full flex items-center justify-center mb-4">
+                        {step === "role-selection" && <UserCircle2 className="w-8 h-8 text-[#000080] dark:text-blue-400" />}
+                        {step === "farmer-aadhaar" && <ShieldCheck className="w-8 h-8 text-[#000080] dark:text-blue-400" />}
+                        {step === "farmer-otp" && <MailCheck className="w-8 h-8 text-[#000080] dark:text-blue-400" />}
+                        {step === "admin-login" && <Shield className="w-8 h-8 text-[#000080] dark:text-blue-400" />}
                     </div>
-                    <h1 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500">
+                    <h1 className="text-2xl font-bold text-[#000080] dark:text-blue-400">
                         {step === "role-selection" && "Welcome to Krushi Sahayak"}
                         {step === "farmer-aadhaar" && "Farmer Sign In"}
                         {step === "farmer-otp" && "Verify Email OTP"}
@@ -240,10 +240,10 @@ function LoginContent() {
                     <div className="grid gap-4">
                         <button
                             onClick={() => { setRole("farmer"); setStep("farmer-aadhaar"); setError(""); }}
-                            className="flex items-center gap-4 p-4 border-2 border-gray-100 hover:border-[#2E7D32] dark:border-slate-800 dark:hover:border-green-500 rounded-xl transition-all group bg-white dark:bg-slate-900 shadow-sm hover:shadow-md"
+                            className="flex items-center gap-4 p-4 border-2 border-gray-100 hover:border-[#000080] dark:border-slate-800 dark:hover:border-blue-500 rounded-xl transition-all group bg-white dark:bg-slate-900 shadow-sm hover:shadow-md"
                         >
-                            <div className="bg-gray-100 dark:bg-slate-800 p-3 rounded-lg group-hover:bg-[#2E7D32]/10 transition-colors">
-                                <Tractor className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-[#2E7D32] dark:group-hover:text-green-500" />
+                            <div className="bg-gray-100 dark:bg-slate-800 p-3 rounded-lg group-hover:bg-[#000080]/10 transition-colors">
+                                <Tractor className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-[#000080] dark:group-hover:text-blue-400" />
                             </div>
                             <div className="text-left">
                                 <h3 className="font-bold text-gray-900 dark:text-slate-100 text-[16px]">Farmer</h3>
@@ -253,10 +253,10 @@ function LoginContent() {
 
                         <button
                             onClick={() => { setRole("admin"); setStep("admin-login"); setError(""); }}
-                            className="flex items-center gap-4 p-4 border-2 border-gray-100 hover:border-[#2E7D32] dark:border-slate-800 dark:hover:border-green-500 rounded-xl transition-all group bg-white dark:bg-slate-900 shadow-sm hover:shadow-md"
+                            className="flex items-center gap-4 p-4 border-2 border-gray-100 hover:border-[#000080] dark:border-slate-800 dark:hover:border-blue-500 rounded-xl transition-all group bg-white dark:bg-slate-900 shadow-sm hover:shadow-md"
                         >
-                            <div className="bg-gray-100 dark:bg-slate-800 p-3 rounded-lg group-hover:bg-[#2E7D32]/10 transition-colors">
-                                <Shield className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-[#2E7D32] dark:group-hover:text-green-500" />
+                            <div className="bg-gray-100 dark:bg-slate-800 p-3 rounded-lg group-hover:bg-[#000080]/10 transition-colors">
+                                <Shield className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-[#000080] dark:group-hover:text-blue-400" />
                             </div>
                             <div className="text-left">
                                 <h3 className="font-bold text-gray-900 dark:text-slate-100 text-[16px]">Administrator</h3>
@@ -281,7 +281,7 @@ function LoginContent() {
                                 className="tracking-widest h-12 text-lg px-4"
                             />
                         </div>
-                        <Button type="submit" className="w-full h-12 text-[15px] bg-[#16824D] hover:bg-[#126b3f] text-white font-bold rounded-xl" disabled={loading || aadhaar.length !== 12}>
+                        <Button type="submit" className="w-full h-12 text-[15px] bg-[#000080] hover:bg-[#000066] text-white font-bold rounded-xl" disabled={loading || aadhaar.length !== 12}>
                             {loading ? (
                                 <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Verifying Records...</>
                             ) : (
@@ -314,7 +314,7 @@ function LoginContent() {
                                 className="tracking-[0.5em] text-center text-xl font-bold h-14"
                             />
                         </div>
-                        <Button type="submit" className="w-full h-12 text-[15px] bg-[#16824D] hover:bg-[#126b3f] text-white font-bold rounded-xl" disabled={loading || otp.length !== 6}>
+                        <Button type="submit" className="w-full h-12 text-[15px] bg-[#000080] hover:bg-[#000066] text-white font-bold rounded-xl" disabled={loading || otp.length !== 6}>
                             {loading ? (
                                 <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Authenticating...</>
                             ) : (
@@ -358,7 +358,7 @@ function LoginContent() {
                                 className="h-12 text-md px-4"
                             />
                         </div>
-                        <Button type="submit" className="w-full h-12 text-[15px] bg-[#16824D] hover:bg-[#126b3f] text-white font-bold rounded-xl" disabled={loading || !adminUsername || !adminPassword}>
+                        <Button type="submit" className="w-full h-12 text-[15px] bg-[#000080] hover:bg-[#000066] text-white font-bold rounded-xl" disabled={loading || !adminUsername || !adminPassword}>
                             {loading ? (
                                 <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Authenticating...</>
                             ) : (
@@ -383,8 +383,8 @@ function LoginContent() {
 export default function LoginPage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7] dark:bg-slate-950">
-                <Loader2 className="w-8 h-8 text-[#2E7D32] animate-spin" />
+            <div className="min-h-screen flex items-center justify-center bg-transparent">
+                <Loader2 className="w-8 h-8 text-[#000080] animate-spin" />
             </div>
         }>
             <LoginContent />

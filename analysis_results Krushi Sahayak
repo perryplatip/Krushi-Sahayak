@@ -1,0 +1,102 @@
+# 🌾 Krushi Sahayak — Technical Architecture & Codebase Analysis
+
+**Krushi Sahayak** is a premium, accessibility-first web application built with **Next.js 16**, **React 19**, **Supabase**, **Tesseract OCR**, and **Ganache/Ethers Blockchain**. The platform acts as a digital bridge for Indian farmers, allowing them to search, discover, verify, and apply for government welfare schemes dynamically with absolute transparency.
+
+---
+
+## 🏗️ Core Architecture Overview
+
+Below is the conceptual flow of how data, authentication, AI modules, and the blockchain layer interact within Krushi Sahayak:
+
+```mermaid
+graph TD
+    A[Farmer / User] -->|1. Voice / Input| B[Eligibility Wizard]
+    B -->|2. Regional Speech| C[Whisper AI Route]
+    C -->|3. English Translation| D[Llama 3.3 groq Extract]
+    D -->|4. Structured Profile| E[Eligibility Finder]
+    
+    A -->|5. Apply for Scheme| F[Aadhaar Verification]
+    F -->|6. Upload Card| G[Tesseract.js OCR]
+    G -->|7. Verified Number| H[EmailJS OTP Verification]
+    H -->|8. Pre-filled Profile| I[Database & Relayer]
+    
+    I -->|9. Save Record| J[(Supabase DB)]
+    I -->|10. Transaction Hash| K[Ganache Blockchain]
+    K -->|11. Event logs| L[Blockchain Audit Explorer]
+```
+
+---
+
+## 🛠️ Feature-by-Feature Deep Dive
+
+### 1. 🎤 Accessibility & Multilingual Navigation
+To cater to farmers who may have varying levels of literacy or visual/physical impairment, Krushi Sahayak implements deep accessibility features:
+* **Voice Navigator ([VoiceNavigator.tsx](file:///d:/Krushi%20Sahayak/components/VoiceNavigator.tsx))**: An persistent speech-based assistant loaded directly at the layout level. Using client-side speech synthesis and speech recognition APIs, it listens for commands (e.g., *"go to home"*, *"find scheme"*, *"read page"*, *"scroll down"*, *"silence"*) to drive the UI with hands-free navigation.
+* **Google Translate ([GoogleTranslate.tsx](file:///d:/Krushi%20Sahayak/components/GoogleTranslate.tsx))**: Supports real-time localization of the entire user interface into major Indian regional languages.
+* **Geist & Noto Sans Devanagari Typography**: Configured in [layout.tsx](file:///d:/Krushi%20Sahayak/app/layout.tsx) to ensure readable English and Hindi glyphs with high contrast and smooth anti-aliased rendering.
+
+### 2. 🤖 AI-Powered Eligibility Wizard
+The platform's eligibility checker ([find-schemes/page.tsx](file:///d:/Krushi%20Sahayak/app/find-schemes/page.tsx)) features an elegant voice auto-fill tool:
+* **Speech to Text & Translation**: The voice recording is sent to `/api/transcribe` which invokes Groq's **Whisper-Large-v3** translation endpoint. This automatically transcribes and translates regional speech (e.g. Hindi, Marathi, Gujarati) into English.
+* **Entity Extraction ([extract/route.ts](file:///d:/Krushi%20Sahayak/app/api/extract/route.ts))**: The translated text is passed to an LLM extraction route powered by **Llama 3.3 (70B) on Groq**. It parses the raw transcript to output a standardized JSON object mapping fields like `age`, `gender`, `state`, `residence`, `landSize`, `farmingType`, and `caste`.
+* **State Syncing**: The form automatically updates its values and alerts the user of which fields were completed via AI, drastically reducing the friction of completing complex multi-step forms.
+
+### 3. 🆔 Client-Side OCR & 2FA Aadhaar Verification
+The application flow ([apply/page.tsx](file:///d:/Krushi%20Sahayak/app/schemes/[id]/apply/page.tsx)) protects public funds and prevents fraudulent submissions:
+* **Image Scanning**: Farmers capture/upload their physical Aadhaar card.
+* **Client-Side OCR**: **Tesseract.js** scans the card directly in the browser, extracting text on-the-fly.
+* **Verification Check**: The script extracts numerical characters to check if the registered farmer's official Aadhaar number (stored securely in `aadhaar_registry`) matches the uploaded document text.
+* **2-Factor Authentication**: Upon successful match, a 6-digit verification OTP is compiled and sent via **EmailJS** to the farmer's registered email address. This unlocks the pre-filled application form, pulling accurate demographics (name, state, district, mobile) directly from the registry.
+
+### 4. 🔗 Smart Contract & Blockchain Audit Trail
+To ensure transparency and prevent administrative delays or file tampering, all applications are registered immutably:
+* **Smart Contract ([ApplicationTracker.sol](file:///d:/Krushi%20Sahayak/contracts/ApplicationTracker.sol))**: Deployed on a local Ethereum network (Ganache). It maps cryptographic hashes of application contents (`applicationHash`) along with `schemeId`, `applicantId`, and `status`.
+* **Server-Side Relayer ([blockchain.ts](file:///d:/Krushi%20Sahayak/lib/blockchain.ts))**: Manages transaction submissions behind the scenes, paying gas on behalf of the farmer so they do not need MetaMask or crypto wallets.
+* **Audit Explorer ([blockchain/page.tsx](file:///d:/Krushi%20Sahayak/app/blockchain/page.tsx))**: Renders a dedicated explorer that pulls real-time block numbers, block hashes, matching gas stats, and transaction event logs (`ApplicationSubmitted`, `StatusUpdated`) straight from the RPC provider, offering 100% auditable transparency.
+
+### 5. 💬 Guidance Chatbot (KrushiBot)
+Farmers who prefer mobile-first communication can interact with the system via WhatsApp:
+* **Twilio Webhook ([whatsapp/route.ts](file:///d:/Krushi%20Sahayak/app/api/whatsapp/route.ts))**: Listens to incoming Twilio WhatsApp payloads.
+* **Conversational Memory**: A state machine stores progress in Supabase (`bot_sessions`) through steps: `ask_age` ➔ `ask_farming_type` ➔ `ask_land` ➔ `ask_state`.
+* **Personalized Recommendations**: Once details are complete, the webhook pulls live schemes and feeds them with the profile into Llama-3.3-70B on Groq to curate the Top 3 scheme recommendations, sending them formatted directly to the farmer's WhatsApp chat with links to apply.
+
+---
+
+## 📁 Directory & File Layout
+
+```bash
+Krushi Sahayak/
+├── app/                         # Next.js App Router root
+│   ├── admin/                   # Admin dashboard (Manage applications & schemes)
+│   ├── api/                     # Backend routes (whisper, groq, blockchain explorer, twilio)
+│   ├── blockchain/              # On-chain application tracker & transaction explorer
+│   ├── document-checklist/      # Recommended checklist page for farmers
+│   ├── find-schemes/            # Multistep Eligibility Checker with voice-fill
+│   ├── schemes/                 # browsing scheme directory, details, & Aadhaar apply flow
+│   ├── whatsapp-bot/            # Instructions and instructions for webhook integration
+│   ├── layout.tsx               # Top-level layout with theme support and Voice Navigator
+│   └── globals.css              # Custom HSL-based premium styling system
+├── components/                  # Custom components
+│   ├── ui/                      # Radix UI + shadcn primitive controls
+│   ├── AuthButton.tsx           # Authentication controls
+│   ├── GoogleTranslate.tsx      # Regional Language Selector widget
+│   └── VoiceNavigator.tsx       # Accessibility text-to-speech voice controls
+├── contracts/                   # Solidity code
+│   └── ApplicationTracker.sol   # Smart contract for logging hashes and applicant statuses
+├── lib/                         # Shared utility functions
+│   ├── blockchain.ts            # Ethers transaction relayer interface
+│   ├── supabase.ts              # Database connection
+│   └── data.ts                  # Static mock schemes and definitions
+├── scrape-all-schemes.mjs       # Playwright scraping script (intercepts myScheme __NEXT_DATA__)
+├── package.json                 # Project dependencies configuration
+└── README.md                    # Basic setup instructions
+```
+
+---
+
+## 💡 Summary of System Stack & Strengths
+
+1. **Seamless User Experience**: Modern typography, Curated HSL colors, responsive design, and animations that feel premium.
+2. **True Accessibility**: Hands-free navigation and native translation of Indian regional languages into English.
+3. **Advanced Integrations**: Integrates Whisper AI, Groq Llama, Tesseract OCR, Twilio WhatsApp, EmailJS, and Ethereum Testnet.
+4. **Resilient Data Management**: Offline-fallback capabilities, service-role secure endpoints, and dual-state persistence (Supabase + Blockchain).

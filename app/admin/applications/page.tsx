@@ -5,33 +5,50 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, CheckCircle2, ChevronRight, FileSearch, FileText, Search, User, XCircle, FileWarning } from "lucide-react";
+import { CheckCircle2, ChevronRight, FileSearch, FileText, Search, User, XCircle, FileWarning } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import Image from "next/image";
+
+interface Application {
+    id: string;
+    created_at: string;
+    status: string;
+    admin_feedback: string | null;
+    submitted_data: {
+        reference_id: string;
+        applicant_name: string;
+        applicant_email: string;
+        tx_hash?: string;
+        bank_details?: {
+            bank_name: string;
+            ifsc_code: string;
+            account_number: string;
+        };
+        documents?: (string | { name: string; type: string; data: string })[];
+    };
+    farmers: {
+        full_name: string;
+        email: string;
+        mobile_number: string;
+    } | null;
+    schemes: {
+        name: string;
+    } | null;
+}
 
 export default function AdminApplicationsPage() {
     const router = useRouter();
-    const [applications, setApplications] = useState<any[]>([]);
+    const [applications, setApplications] = useState<Application[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("Pending");
 
-    const [selectedApp, setSelectedApp] = useState<any | null>(null);
+    const [selectedApp, setSelectedApp] = useState<Application | null>(null);
     const [returnDialogOpen, setReturnDialogOpen] = useState(false);
     const [denyDialogOpen, setDenyDialogOpen] = useState<string | null>(null);
     const [feedbackText, setFeedbackText] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
-    const [viewingDoc, setViewingDoc] = useState<any | null>(null);
-
-    useEffect(() => {
-        // Strict Admin Check
-        const role = localStorage.getItem('krushiRole');
-        if (role !== 'admin') {
-            router.push('/');
-            return;
-        }
-
-        fetchApplications();
-    }, [router]);
+    const [viewingDoc, setViewingDoc] = useState<Application['submitted_data']['documents'] extends Array<infer T> ? T : any | null>(null);
 
     const fetchApplications = async () => {
         setLoading(true);
@@ -51,6 +68,20 @@ export default function AdminApplicationsPage() {
         }
         setLoading(false);
     };
+
+    useEffect(() => {
+        // Strict Admin Check
+        const role = localStorage.getItem('krushiRole');
+        if (role !== 'admin') {
+            router.push('/');
+            return;
+        }
+
+        const loadData = async () => {
+            await fetchApplications();
+        };
+        loadData();
+    }, [router]);
 
     const handleApprove = async (id: string) => {
         setIsProcessing(true);
@@ -162,7 +193,7 @@ export default function AdminApplicationsPage() {
                             {filteredApps.map((app) => (
                                 <div key={app.id}
                                     onClick={() => setSelectedApp(app)}
-                                    className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 flex flex-col hover:border-[#16824D] hover:shadow-md transition-all group cursor-pointer"
+                                    className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 flex flex-col hover:border-[#000080] hover:shadow-md transition-all group cursor-pointer"
                                 >
                                     <div className="flex justify-between items-start mb-4">
                                         <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${app.status === 'Approved' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
@@ -172,7 +203,15 @@ export default function AdminApplicationsPage() {
                                             }`}>
                                             {app.status}
                                         </span>
-                                        <span className="text-xs text-gray-400 font-mono">{app.submitted_data?.reference_id || 'N/A'}</span>
+                                        <div className="flex flex-col items-end gap-1">
+                                            <span className="text-xs text-gray-400 font-mono">{app.submitted_data?.reference_id || 'N/A'}</span>
+                                            {app.submitted_data?.tx_hash && (
+                                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-1.5 py-0.5 rounded border border-purple-200 dark:border-purple-800/50" title={`On-Chain Verified: ${app.submitted_data.tx_hash}`}>
+                                                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                                                    <span className="hidden sm:inline ml-0.5">Verified</span>
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
 
                                     <h3 className="font-bold text-lg mb-1 text-gray-900 dark:text-white line-clamp-2" title={app.schemes?.name}>
@@ -194,7 +233,7 @@ export default function AdminApplicationsPage() {
                                                 <Button size="sm" variant="outline" className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200" onClick={(e) => { e.stopPropagation(); setSelectedApp(app); setReturnDialogOpen(true); }}>
                                                     Return
                                                 </Button>
-                                                <Button size="sm" className="flex-1 bg-[#16824D] hover:bg-[#126b3f] text-white" onClick={(e) => { e.stopPropagation(); handleApprove(app.id); }}>
+                                                <Button size="sm" className="flex-1 bg-[#000080] hover:bg-[#000066] text-white" onClick={(e) => { e.stopPropagation(); handleApprove(app.id); }}>
                                                     Approve
                                                 </Button>
                                             </div>
@@ -224,7 +263,16 @@ export default function AdminApplicationsPage() {
                                 {selectedApp?.status}
                             </span>
                         </div>
-                        <DialogDescription className="text-sm font-medium text-gray-500 m-0">Tracker ID: {selectedApp?.submitted_data?.reference_id}</DialogDescription>
+                        <div>
+                            <DialogDescription className="text-sm font-medium text-gray-500 m-0">Tracker ID: {selectedApp?.submitted_data?.reference_id}</DialogDescription>
+                            {selectedApp?.submitted_data?.tx_hash && (
+                                <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800/50 rounded-md text-xs font-bold cursor-help" title="Cryptographically secured on blockchain">
+                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                                    <span>On-Chain Verified</span>
+                                    <span className="font-mono text-[10px] ml-1 opacity-70">({selectedApp.submitted_data.tx_hash.substring(0, 6)}...{selectedApp.submitted_data.tx_hash.substring(selectedApp.submitted_data.tx_hash.length - 4)})</span>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
@@ -391,7 +439,13 @@ export default function AdminApplicationsPage() {
                         {typeof viewingDoc === 'object' && viewingDoc?.data ? (
                             viewingDoc.type.startsWith('image/') ? (
                                 <div className="w-full h-full overflow-auto flex items-center justify-center bg-gray-100/50 dark:bg-slate-950/50 p-4">
-                                    <img src={viewingDoc.data} alt={viewingDoc.name} className="max-w-full max-h-full object-contain rounded-md shadow-sm border border-gray-200 dark:border-slate-800" />
+                                    <Image 
+                                        src={viewingDoc.data} 
+                                        alt={viewingDoc.name} 
+                                        width={800} 
+                                        height={600} 
+                                        className="max-w-full h-auto object-contain rounded-md shadow-sm border border-gray-200 dark:border-slate-800" 
+                                    />
                                 </div>
                             ) : viewingDoc.type === 'application/pdf' ? (
                                 <iframe src={viewingDoc.data} title={viewingDoc.name} className="w-full h-full border-0" />

@@ -21,7 +21,7 @@ export default function AdminSidebar() {
         <aside className="w-[280px] bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col p-6 sticky top-0 h-screen overflow-y-auto">
             <Link
                 href="/"
-                className="flex items-center text-[#5552db] dark:text-[#7f7cf1] font-medium text-sm hover:underline mb-10 w-fit"
+                className="flex items-center text-[#000080] dark:text-blue-400 font-medium text-sm hover:underline mb-10 w-fit"
             >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Home
@@ -31,7 +31,7 @@ export default function AdminSidebar() {
                 <Link
                     href="/admin/applications"
                     className={`w-full flex items-center px-4 py-3 rounded-md transition-colors text-sm font-bold ${pathname === "/admin/applications"
-                        ? "bg-[#16824D]/10 text-[#16824D] dark:bg-[#16824D]/20 dark:text-green-400"
+                        ? "bg-[#000080]/10 text-[#000080] dark:bg-blue-900/30 dark:text-blue-400"
                         : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50"
                         }`}
                 >
@@ -44,7 +44,7 @@ export default function AdminSidebar() {
                 <Link
                     href="/admin/schemes"
                     className={`w-full flex items-center px-4 py-3 rounded-md transition-colors text-sm font-bold ${pathname === "/admin/schemes"
-                        ? "bg-[#16824D]/10 text-[#16824D] dark:bg-[#16824D]/20 dark:text-green-400"
+                        ? "bg-[#000080]/10 text-[#000080] dark:bg-blue-900/30 dark:text-blue-400"
                         : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50"
                         }`}
                 >

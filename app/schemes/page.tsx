@@ -582,10 +582,10 @@ function SchemesContent() {
             <header className="w-full bg-white dark:bg-slate-950 border-b border-gray-200 dark:border-slate-800 sticky top-0 z-50">
                 <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-3">
-                        <div className="bg-[#2E7D32] text-white p-1.5 rounded-md">
+                        <div className="bg-[#000080] text-white p-1.5 rounded-md">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 20h10" /><path d="M10 20c5.5-2.5.8-6.4 3-10" /><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" /><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" /></svg>
                         </div>
-                        <span className="font-bold text-xl text-[#2E7D32] dark:text-green-500">Krushi Sahayak</span>
+                        <span className="font-bold text-xl text-[#000080] dark:text-blue-400">Krushi Sahayak</span>
                     </Link>
 
                     <div className="flex gap-4 items-center">
@@ -613,7 +613,7 @@ function SchemesContent() {
                     </button>
 
                     <div className="flex items-center justify-between mb-4 border-b border-gray-200 dark:border-slate-800 pb-2">
-                        <h2 className="font-bold text-[#2E7D32] dark:text-green-500">Filter By</h2>
+                        <h2 className="font-bold text-[#000080] dark:text-blue-400">Filter By</h2>
                         <button className="text-sm font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">Reset Filters</button>
                     </div>
 
@@ -638,14 +638,14 @@ function SchemesContent() {
                                                                     type="checkbox"
                                                                     checked={(selectedFilters[filter.id] || []).includes(option.label)}
                                                                     onChange={() => toggleFilter(filter.id, option.label)}
-                                                                    className="peer appearance-none w-[15px] h-[15px] border border-gray-300 dark:border-slate-600 rounded-[3px] bg-white dark:bg-slate-900 checked:bg-[#2E7D32] checked:border-[#2E7D32] transition-colors cursor-pointer"
+                                                                    className="peer appearance-none w-[15px] h-[15px] border border-gray-300 dark:border-slate-600 rounded-[3px] bg-white dark:bg-slate-900 checked:bg-[#000080] checked:border-[#000080] transition-colors cursor-pointer"
                                                                 />
                                                                 <Check className="absolute w-[10px] h-[10px] text-white opacity-0 peer-checked:opacity-100 pointer-events-none" />
                                                             </div>
                                                             <span className="text-[14px] text-[#4a4a4a] dark:text-gray-300 group-hover/label:text-gray-900 dark:group-hover/label:text-slate-200 transition-colors leading-snug">{option.label}</span>
                                                         </div>
                                                         {'count' in option && option.count !== undefined && (
-                                                            <span className="text-[13px] text-[#16824D] dark:text-green-500 font-medium whitespace-nowrap ml-2">{(option as any).count}</span>
+                                                            <span className="text-[13px] text-[#000080] dark:text-blue-400 font-medium whitespace-nowrap ml-2">{(option as any).count}</span>
                                                         )}
                                                     </label>
                                                 ))}
@@ -692,9 +692,9 @@ function SchemesContent() {
                             placeholder="Search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-4 pr-12 py-3 outline-none rounded-md border-2 border-gray-200 dark:border-slate-800 focus:border-[#2E7D32] dark:focus:border-green-600 text-sm font-medium bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400"
+                            className="w-full pl-4 pr-12 py-3 outline-none rounded-md border-2 border-gray-200 dark:border-slate-800 focus:border-[#000080] dark:focus:border-blue-600 text-sm font-medium bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400"
                         />
-                        <button className="absolute right-0 top-0 bottom-0 px-4 bg-[#16824D] hover:bg-[#126b3f] text-white rounded-r-md transition-colors flex items-center justify-center">
+                        <button className="absolute right-0 top-0 bottom-0 px-4 bg-[#000080] hover:bg-[#000066] text-white rounded-r-md transition-colors flex items-center justify-center">
                             <Search className="h-5 w-5" />
                         </button>
                     </div>
@@ -703,7 +703,7 @@ function SchemesContent() {
                             <span className="w-3 h-3 rounded-full border border-gray-400 text-[8px] flex items-center justify-center font-bold">i</span>
                             For an exact match, put the words in quotes. For example: &quot;Scheme Name&quot;.
                         </p>
-                        <Button asChild size="sm" variant="outline" className="text-[#16824D] border-[#16824D] dark:text-green-500 dark:border-green-500 font-bold hover:bg-[#16824D]/10">
+                        <Button asChild size="sm" variant="outline" className="text-[#000080] border-[#000080] dark:text-blue-400 dark:border-blue-400 font-bold hover:bg-[#000080]/10">
                             <Link href="/find-schemes">
                                 Find Eligible Schemes For Me
                             </Link>
@@ -711,14 +711,14 @@ function SchemesContent() {
                     </div>
 
                     {hasPreferences && (
-                        <div className="mb-6 p-4 bg-green-50 dark:bg-slate-800/50 border border-green-200 dark:border-green-900/50 rounded-lg flex items-center justify-between animate-in fade-in">
+                        <div className="mb-6 p-4 bg-blue-50 dark:bg-slate-800/50 border border-blue-200 dark:border-blue-900/50 rounded-lg flex items-center justify-between animate-in fade-in">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-full">
-                                    <Check className="w-4 h-4 text-green-700 dark:text-green-400" />
+                                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-full">
+                                    <Check className="w-4 h-4 text-[#000080] dark:text-blue-400" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-green-900 dark:text-green-300">Filtered by your preferences</h4>
-                                    <p className="text-xs text-green-700 dark:text-green-400/80">Showing schemes that match your profile.</p>
+                                    <h4 className="text-sm font-bold text-blue-900 dark:text-blue-300">Filtered by your preferences</h4>
+                                    <p className="text-xs text-blue-700 dark:text-blue-400/80">Showing schemes that match your profile.</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -729,7 +729,7 @@ function SchemesContent() {
                                 </Button>
 
                                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                                    <Button onClick={handleSaveDialogOpen} variant="default" size="sm" className="bg-[#16824D] hover:bg-[#126b3f] text-white">
+                                    <Button onClick={handleSaveDialogOpen} variant="default" size="sm" className="bg-[#000080] hover:bg-[#000066] text-white">
                                         Save Profile
                                     </Button>
                                     <DialogContent className="sm:max-w-[425px]">
@@ -757,7 +757,7 @@ function SchemesContent() {
                                                     </div>
                                                 </div>
                                                 <DialogFooter>
-                                                    <Button type="button" disabled={isSavingProfile || !profileName.trim()} onClick={handleSaveProfile} className="bg-[#16824D] hover:bg-[#126b3f] text-white">
+                                                    <Button type="button" disabled={isSavingProfile || !profileName.trim()} onClick={handleSaveProfile} className="bg-[#000080] hover:bg-[#000066] text-white">
                                                         {isSavingProfile ? "Saving..." : "Save to Account"}
                                                     </Button>
                                                 </DialogFooter>
@@ -784,7 +784,7 @@ function SchemesContent() {
                                                     <Button type="button" onClick={() => {
                                                         localStorage.setItem('krushiPendingProfileSave', JSON.stringify({ preferences }));
                                                         router.push('/login?redirect=/schemes');
-                                                    }} className="bg-[#16824D] hover:bg-[#126b3f] text-white w-full">
+                                                    }} className="bg-[#000080] hover:bg-[#000066] text-white w-full">
                                                         Login to Continue
                                                     </Button>
                                                 </DialogFooter>
@@ -808,7 +808,7 @@ function SchemesContent() {
                                                 </div>
                                                 <DialogFooter className="flex sm:justify-between w-full">
                                                     <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Close</Button>
-                                                    <Button type="button" onClick={() => router.push('/profile?tab=profiles')} className="bg-[#16824D] hover:bg-[#126b3f] text-white">
+                                                    <Button type="button" onClick={() => router.push('/profile?tab=profiles')} className="bg-[#000080] hover:bg-[#000066] text-white">
                                                         View Dashboard
                                                     </Button>
                                                 </DialogFooter>
@@ -860,7 +860,7 @@ function SchemesContent() {
                             >
                                 {tab === 'all' ? 'All Schemes' : `${tab} Schemes`}
                                 {activeTab === tab && (
-                                    <div className="absolute bottom-[-1px] left-0 right-0 h-[3px] bg-[#16824D] rounded-t-sm" />
+                                    <div className="absolute bottom-[-1px] left-0 right-0 h-[3px] bg-[#000080] rounded-t-sm" />
                                 )}
                             </button>
                         ))}
@@ -875,11 +875,11 @@ function SchemesContent() {
                             {ministryQuery && (
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Ministry:</span>
-                                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16824D]/10 text-[#16824D] dark:text-green-500 text-sm font-semibold">
+                                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#000080]/10 text-[#000080] dark:text-blue-400 text-sm font-semibold">
                                         {ministryQuery}
                                         <button
                                             onClick={() => router.push(searchQuery ? `/schemes?q=${encodeURIComponent(searchQuery)}` : '/schemes')}
-                                            className="hover:text-red-500 transition-colors ml-1 w-4 h-4 flex items-center justify-center rounded-full bg-[#16824D]/20 text-[#16824D] dark:bg-green-500/20 dark:text-green-500"
+                                            className="hover:text-red-500 transition-colors ml-1 w-4 h-4 flex items-center justify-center rounded-full bg-[#000080]/20 text-[#000080] dark:bg-blue-500/20 dark:text-blue-400"
                                             title="Clear Ministry Filter"
                                         >
                                             ✕
@@ -1021,9 +1021,9 @@ function SchemesContent() {
                                                         }
                                                     }
                                                 }}
-                                                className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#16824D] dark:focus:ring-offset-slate-900 ${speakingId === scheme.id
+                                                className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#000080] dark:focus:ring-offset-slate-900 ${speakingId === scheme.id
                                                     ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/60 animate-pulse'
-                                                    : 'bg-green-50 text-[#16824D] dark:bg-slate-800 dark:text-green-500 hover:bg-green-100 dark:hover:bg-slate-700'
+                                                    : 'bg-blue-50 text-[#000080] dark:bg-slate-800 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-slate-700'
                                                     }`}
                                                 aria-label={speakingId === scheme.id ? "Stop voice reading" : "Read scheme aloud"}
                                             >
@@ -1036,10 +1036,10 @@ function SchemesContent() {
                                         </div>
 
                                         <Link href={`/schemes/${scheme.id}`} className="hover:underline group block pr-12">
-                                            <h3 id={`scheme-title-${scheme.id}`} className="text-[22px] font-bold text-gray-900 dark:text-slate-100 mb-2 group-hover:text-[#2E7D32] transition-colors">{scheme.name || scheme.title}</h3>
+                                            <h3 id={`scheme-title-${scheme.id}`} className="text-[22px] font-bold text-gray-900 dark:text-slate-100 mb-2 group-hover:text-[#000080] transition-colors">{scheme.name || scheme.title}</h3>
                                         </Link>
                                         <p
-                                            className="text-[#16824D] dark:text-green-500 text-[14px] font-semibold mb-3 cursor-pointer hover:underline inline-block w-full truncate"
+                                            className="text-[#000080] dark:text-blue-400 text-[14px] font-semibold mb-3 cursor-pointer hover:underline inline-block w-full truncate"
                                             onClick={() => router.push(`/schemes?ministry=${encodeURIComponent(scheme.ministry)}`)}
                                             title={`Filter by ${scheme.ministry}`}
                                         >
@@ -1050,7 +1050,7 @@ function SchemesContent() {
                                         {scheme.tags && scheme.tags.length > 0 && (
                                             <div className="flex flex-wrap gap-2">
                                                 {scheme.tags.map((tag: string, i: number) => (
-                                                    <span key={`${scheme.id}-tag-${i}`} className="px-3 py-1 rounded-full border border-[#16824D] text-[#16824D] dark:text-green-500 text-[13px] font-medium bg-[#16824D]/5">
+                                                    <span key={`${scheme.id}-tag-${i}`} className="px-3 py-1 rounded-full border border-[#000080] text-[#000080] dark:text-blue-400 text-[13px] font-medium bg-[#000080]/5">
                                                         {tag}
                                                     </span>
                                                 ))}
@@ -1084,8 +1084,8 @@ function SchemesContent() {
                                                             key={page}
                                                             onClick={() => setCurrentPage(page)}
                                                             className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-colors ${currentPage === page
-                                                                ? "bg-[#16824D] text-white"
-                                                                : "text-[#16824D] hover:bg-[#16824D]/10 dark:text-green-500 dark:hover:bg-green-500/20"
+                                                                ? "bg-[#000080] text-white"
+                                                                : "text-[#000080] hover:bg-[#000080]/10 dark:text-blue-400 dark:hover:bg-blue-400/20"
                                                                 }`}
                                                         >
                                                             {page}
@@ -1130,7 +1130,7 @@ function SchemesContent() {
 
 export default function SchemesPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FDFBF7] dark:bg-slate-950 font-bold text-lg text-[#2E7D32]">Loading schemes...</div>}>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-transparent font-bold text-lg text-[#000080]">Loading schemes...</div>}>
             <SchemesContent />
         </Suspense>
     );

@@ -2,16 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Search, FileText, CheckCircle, Sprout, Landmark, Handshake, GraduationCap, Heart, Sun, MapPin, Building2, BookOpen, Microscope, Gavel, Radio, Laptop, Shield, Moon, Check } from "lucide-react";
+import { Search, FileText, CheckCircle, Sprout, Landmark, Handshake, GraduationCap, Heart, Sun, MapPin, Building2, BookOpen, Microscope, Radio, Laptop, Shield, Moon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+
 import { AuthButton } from "@/components/AuthButton";
 import { GoogleTranslate } from "@/components/GoogleTranslate";
 
@@ -20,17 +15,17 @@ export default function Home() {
         {
             title: "1. Enter Details",
             description: "Start by providing your basic demographic, income, and agricultural details.",
-            icon: <FileText className="h-10 w-10 text-[#2E7D32]" />,
+            icon: <FileText className="h-10 w-10 text-[#000080]" />,
         },
         {
             title: "2. Discover Schemes",
             description: "Our platform instantly matches you with government schemes you are eligible for.",
-            icon: <Search className="h-10 w-10 text-[#2E7D32]" />,
+            icon: <Search className="h-10 w-10 text-[#000080]" />,
         },
         {
             title: "3. Apply Seamlessly",
             description: "Select the most beneficial scheme and directly proceed to the verified application.",
-            icon: <CheckCircle className="h-10 w-10 text-[#2E7D32]" />,
+            icon: <CheckCircle className="h-10 w-10 text-[#000080]" />,
         }
     ];
 
@@ -71,28 +66,9 @@ export default function Home() {
         { name: "Ministry of Environment, Forest & Climate Change", count: "2", icon: <Sprout className="h-6 w-6 text-[#D5EFD4]" /> }
     ];
 
-    const languages = [
-        { code: "en", name: "English", display: "English" },
-        { code: "hi", name: "Hindi", display: "हिन्दी" },
-        { code: "as", name: "Assamese", display: "অসমীয়া" },
-        { code: "bn", name: "Bengali", display: "বাংলা" },
-        { code: "gu", name: "Gujarati", display: "ગુજરાતી" },
-        { code: "kn", name: "Kannada", display: "ಕನ್ನಡ" },
-        { code: "ml", name: "Malayalam", display: "മലയാളം" },
-        { code: "mr", name: "Marathi", display: "मराठी" },
-        { code: "or", name: "Odia", display: "ଓଡ଼ିଆ" },
-        { code: "pa", name: "Punjabi", display: "ਪੰਜਾਬੀ" },
-        { code: "ta", name: "Tamil", display: "தமிழ்" },
-        { code: "te", name: "Telugu", display: "తెలుగు" },
-        { code: "ur", name: "Urdu", display: "اردو" },
-        { code: "bho", name: "Bhojpuri", display: "भोजपुरी" },
-        { code: "doi", name: "Dogri", display: "डोगरी" },
-        { code: "ks", name: "Kashmiri", display: "कॉशुर" },
-        { code: "ne", name: "Nepali", display: "नेपाली" },
-    ];
+
 
     const [activeTab, setActiveTab] = useState('categories');
-    const [activeLang, setActiveLang] = useState('en');
     const [searchQuery, setSearchQuery] = useState("");
     const { setTheme, theme } = useTheme();
     const router = useRouter();
@@ -108,14 +84,21 @@ export default function Home() {
 
     return (
         <div className="min-h-screen flex flex-col font-sans">
+            {/* National Theme Background Brushes (Restricted to Landing Page) */}
+            <div className="fixed inset-0 pointer-events-none z-0">
+                <div className="absolute top-0 left-0 w-full h-full bg-[linear-gradient(180deg,rgba(255,153,51,0.08)_0%,rgba(255,153,51,0.02)_30%,transparent_50%,rgba(19,136,8,0.02)_70%,rgba(19,136,8,0.08)_100%)]"></div>
+                <div className="absolute top-0 right-0 w-[85%] h-[75%] bg-[radial-gradient(circle_at_top_right,rgba(255,153,51,0.35),transparent_70%)] opacity-90"></div>
+                <div className="absolute bottom-0 left-0 w-[85%] h-[75%] bg-[radial-gradient(circle_at_bottom_left,rgba(19,136,8,0.35),transparent_70%)] opacity-90"></div>
+            </div>
+
             {/* Header */}
-            <header className="w-full bg-white dark:bg-slate-950 border-b border-gray-200 dark:border-slate-800 sticky top-0 z-50 shadow-sm">
+            <header className="w-full bg-transparent sticky top-0 z-50 transition-all font-bold">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <div className="bg-[#2E7D32] text-white p-3 rounded-lg shadow-sm">
+                        <div className="bg-[#000080] text-white p-3 rounded-xl">
                             <Sprout className="h-8 w-8" />
                         </div>
-                        <span className="font-extrabold text-2xl tracking-tight text-[#2E7D32] dark:text-green-500">Krushi Sahayak</span>
+                        <span className="font-extrabold text-2xl tracking-tight text-[#000080] dark:text-blue-400">Krushi Sahayak</span>
                     </div>
                     <div className="flex-1 max-w-xl mx-8 hidden lg:block">
                         <form onSubmit={handleSearch} className="relative">
@@ -124,7 +107,7 @@ export default function Home() {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Enter scheme name to search..."
-                                className="w-full pl-4 pr-10 py-2.5 outline-none rounded-md border border-gray-300 dark:border-slate-700 dark:bg-slate-900 focus:border-[#2E7D32] focus:ring-1 focus:ring-[#2E7D32] text-sm font-medium"
+                                className="w-full pl-4 pr-10 py-2.5 outline-none rounded-md dark:bg-slate-900/40 dark:text-slate-100 text-sm font-medium backdrop-blur-sm bg-black/5"
                             />
                             <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-700 dark:text-gray-400 hover:text-[#2E7D32]">
                                 <Search className="h-5 w-5" />
@@ -132,7 +115,7 @@ export default function Home() {
                         </form>
                     </div>
                     <div className="flex gap-4 items-center">
-                        <div className="hidden lg:flex items-center gap-3 mr-2 border-r border-gray-300 dark:border-gray-800 pr-6">
+                        <div className="hidden lg:flex items-center gap-3 mr-2 pr-6">
                             <GoogleTranslate />
 
                             <button
@@ -150,27 +133,31 @@ export default function Home() {
             </header>
 
             {/* Hero Section */}
-            <main className="flex-1">
-                <section className="relative px-4 pt-24 pb-32 lg:pt-36 lg:pb-40 border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">
-                    <div className="absolute inset-0 z-0">
-                        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-[#2E7D32]/10 dark:bg-[#2E7D32]/20 rounded-full blur-[100px]"></div>
-                        <div className="absolute top-40 -left-20 w-[500px] h-[500px] bg-[#FF8F00]/10 dark:bg-[#FF8F00]/20 rounded-full blur-[100px]"></div>
-                    </div>
+            <main className="flex-1 relative z-10">
+                <section className="relative px-4 pt-24 pb-32 lg:pt-36 lg:pb-40 bg-transparent overflow-hidden">
+
 
                     <div className="max-w-4xl mx-auto text-center relative z-10">
-                        <h1 className="text-4xl md:text-5xl lg:text-[4rem] font-extrabold text-gray-900 dark:text-slate-100 tracking-tight leading-tight mb-8">
-                            Discover Government Schemes <span className="text-[#2E7D32] dark:text-green-500">Seamlessly.</span>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50/30 dark:bg-orange-950/10 mb-8 cursor-default">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF9933] animate-pulse"></span>
+                            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#FF9933]">PROUDLY MADE IN INDIA</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#138808] animate-pulse"></span>
+                        </div>
+                        <h1 className="text-4xl md:text-5xl lg:text-[4.8rem] font-black text-gray-900 dark:text-slate-100 tracking-tight leading-[1.05] mb-8">
+                            <span className="text-[#FF9933] drop-shadow-sm">Discover</span><br />
+                            <span className="text-[#000080] dark:text-blue-400">Government Schemes</span><br />
+                            <span className="text-[#138808] drop-shadow-sm">Seamlessly.</span>
                         </h1>
                         <p className="text-lg md:text-xl text-gray-600 dark:text-slate-400 mb-12 max-w-3xl mx-auto font-medium">
                             A one-stop digital platform matching farmers to essential financial, irrigation, and agricultural benefits in 3 simple steps.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
-                            <Button asChild size="lg" className="w-full sm:w-auto h-14 px-8 text-lg shadow-xl shadow-[#2E7D32]/20 hover:-translate-y-1 transition-transform">
+                            <Button asChild size="lg" className="w-full sm:w-auto h-14 px-10 text-lg bg-[#000080] hover:bg-[#000066] text-white hover:-translate-y-1 transition-all rounded-xl font-bold">
                                 <Link href="/find-schemes">
                                     Find Eligible Schemes for Me
                                 </Link>
                             </Button>
-                            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-lg border-gray-300 dark:border-slate-700 text-gray-700 dark:text-slate-300 bg-white dark:bg-transparent hover:-translate-y-1 hover:bg-gray-50 dark:hover:bg-slate-900 transition-transform">
+                            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto h-14 px-10 text-lg border-0 text-[#000080] dark:text-blue-400 bg-white/30 dark:bg-slate-900/30 hover:-translate-y-1 hover:bg-white/50 dark:hover:bg-slate-800 transition-all rounded-xl font-bold">
                                 <Link href="/schemes">
                                     Browse All Schemes
                                 </Link>
@@ -180,7 +167,7 @@ export default function Home() {
                 </section>
 
                 {/* Workflow Section */}
-                <section id="workflow" className="py-32 bg-[#FDFBF7] dark:bg-slate-900">
+                <section id="workflow" className="py-32 bg-transparent">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-16">
                             <h2 className="text-4xl font-bold text-gray-900 dark:text-slate-100 mb-4">How myScheme Works</h2>
@@ -188,14 +175,14 @@ export default function Home() {
                         </div>
                         <div className="grid md:grid-cols-3 gap-16 relative">
                             {/* Connecting line for desktop */}
-                            <div className="hidden md:block absolute top-[70px] left-[15%] right-[15%] h-1 bg-[#2E7D32]/30 border-dashed border-t-4 border-[#2E7D32]/30 z-0"></div>
+                            {/* Removed connecting line for more seamless look */}
 
                             {steps.map((step, idx) => (
                                 <div key={idx} className="relative z-10 flex flex-col items-center text-center group">
-                                    <div className="w-40 h-40 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl border border-gray-100 dark:border-slate-700 mb-10 group-hover:-translate-y-4 transition-transform duration-300 group-hover:shadow-[#2E7D32]/20">
+                                    <div className="w-40 h-40 bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm rounded-full flex items-center justify-center border border-blue-50 dark:border-slate-700 mb-10 group-hover:-translate-y-4 transition-transform duration-300">
                                         {step.icon}
                                     </div>
-                                    <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4 bg-white dark:bg-slate-800 px-4 py-1 rounded-full border dark:border-slate-700 shadow-sm">
+                                    <h3 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-4 bg-white/30 dark:bg-slate-800/30 px-4 py-1 rounded-full">
                                         {step.title}
                                     </h3>
                                     <p className="text-base text-gray-600 dark:text-slate-400 max-w-xs leading-relaxed">{step.description}</p>
@@ -206,7 +193,7 @@ export default function Home() {
                 </section>
 
                 {/* Explore Section */}
-                <section id="explore" className="py-24 bg-white dark:bg-slate-950 border-y border-gray-200 dark:border-slate-800">
+                <section id="explore" className="py-24 bg-transparent relative z-10">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         {/* Tabs */}
                         <div className="flex justify-center gap-6 sm:gap-12 mb-12 text-sm sm:text-base font-bold">
@@ -214,7 +201,7 @@ export default function Home() {
                                 type="button"
                                 onClick={() => setActiveTab('categories')}
                                 suppressHydrationWarning
-                                className={`px-4 py-1.5 rounded-md transition-colors cursor-pointer ${activeTab === 'categories' ? 'text-[#16824D] bg-[#16824D]/10' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'}`}
+                                className={`px-4 py-1.5 rounded-md transition-colors cursor-pointer ${activeTab === 'categories' ? 'text-[#000080] bg-blue-50 dark:bg-blue-900/20' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'}`}
                             >
                                 Categories
                             </button>
@@ -222,7 +209,7 @@ export default function Home() {
                                 type="button"
                                 onClick={() => setActiveTab('states')}
                                 suppressHydrationWarning
-                                className={`px-4 py-1.5 rounded-md transition-colors cursor-pointer ${activeTab === 'states' ? 'text-[#16824D] bg-[#16824D]/10' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'}`}
+                                className={`px-4 py-1.5 rounded-md transition-colors cursor-pointer ${activeTab === 'states' ? 'text-[#000080] bg-blue-50 dark:bg-blue-900/20' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'}`}
                             >
                                 States/UTs
                             </button>
@@ -230,7 +217,7 @@ export default function Home() {
                                 type="button"
                                 onClick={() => setActiveTab('ministries')}
                                 suppressHydrationWarning
-                                className={`px-4 py-1.5 rounded-md transition-colors cursor-pointer ${activeTab === 'ministries' ? 'text-[#16824D] bg-[#16824D]/10' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'}`}
+                                className={`px-4 py-1.5 rounded-md transition-colors cursor-pointer ${activeTab === 'ministries' ? 'text-[#000080] bg-blue-50 dark:bg-blue-900/20' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'}`}
                             >
                                 Central Ministries
                             </button>
@@ -249,10 +236,10 @@ export default function Home() {
                             <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-12">
                                 {categories.map((category, idx) => (
                                     <div key={idx} className="flex flex-col items-center text-center group cursor-pointer hover:-translate-y-1 transition-transform">
-                                        <div className="bg-[#f0f9fa] dark:bg-slate-900 p-8 rounded-full mb-4 group-hover:bg-[#e2f4f5] dark:group-hover:bg-slate-800 transition-colors">
+                                        <div className="bg-blue-50/30 dark:bg-slate-900/30 p-8 rounded-full mb-4 group-hover:bg-blue-100/40 dark:group-hover:bg-slate-800/40 transition-colors">
                                             {category.icon}
                                         </div>
-                                        <span className="text-[#16824D] dark:text-green-500 font-medium text-[13px] mb-2">{category.count}</span>
+                                        <span className="text-[#000080] dark:text-blue-400 font-medium text-[13px] mb-2">{category.count}</span>
                                         <h3 className="font-medium text-black dark:text-slate-200 text-sm leading-snug px-2 max-w-[160px]">{category.name}</h3>
                                     </div>
                                 ))}
@@ -262,7 +249,7 @@ export default function Home() {
                         {activeTab === 'states' && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                                 {states.map((state, idx) => (
-                                    <div key={idx} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-xl p-6 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-none transition-shadow flex items-center gap-5 cursor-pointer">
+                                    <div key={idx} className="bg-white/30 dark:bg-slate-900/30 rounded-xl p-6 hover:bg-white/50 dark:hover:bg-slate-900/50 transition-all flex items-center gap-5 cursor-pointer">
                                         <div className="flex-shrink-0">
                                             {state.icon}
                                         </div>
@@ -270,11 +257,11 @@ export default function Home() {
                                             <h3 className="font-bold text-[15px] text-gray-900 dark:text-slate-100 mb-1 line-clamp-1">{state.name}</h3>
                                             <div className="flex items-center gap-3 text-xs">
                                                 {state.state ? (
-                                                    <span className="text-[#16824D] dark:text-green-500 font-semibold">{state.state} <span className="text-gray-500 dark:text-slate-400 font-normal">State</span></span>
+                                                    <span className="text-[#000080] dark:text-blue-400 font-semibold">{state.state} <span className="text-gray-500 dark:text-slate-400 font-normal">State</span></span>
                                                 ) : (
-                                                    <span className="text-[#16824D] dark:text-green-500 font-semibold">{state.ut} <span className="text-gray-500 dark:text-slate-400 font-normal">UT</span></span>
+                                                    <span className="text-[#000080] dark:text-blue-400 font-semibold">{state.ut} <span className="text-gray-500 dark:text-slate-400 font-normal">UT</span></span>
                                                 )}
-                                                <span className="text-[#16824D] dark:text-green-500 font-semibold">{state.central} <span className="text-gray-500 dark:text-slate-400 font-normal">Central</span></span>
+                                                <span className="text-[#000080] dark:text-blue-400 font-semibold">{state.central} <span className="text-gray-500 dark:text-slate-400 font-normal">Central</span></span>
                                             </div>
                                         </div>
                                     </div>
@@ -285,8 +272,8 @@ export default function Home() {
                         {activeTab === 'ministries' && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
                                 {ministries.map((ministry, idx) => (
-                                    <Link key={idx} href={`/schemes?ministry=${encodeURIComponent(ministry.name)}`} className="bg-white dark:bg-slate-900 border-l-2 border-l-[#16824D] border border-y-gray-100 dark:border-y-slate-800 border-r-gray-100 dark:border-r-slate-800 rounded-lg p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:shadow-none transition-all flex flex-col justify-between cursor-pointer min-h-[110px] relative overflow-hidden group">
-                                        <div className="absolute -right-4 -bottom-4 opacity-50 transition-opacity group-hover:opacity-100">
+                                    <Link key={idx} href={`/schemes?ministry=${encodeURIComponent(ministry.name)}`} className="bg-white/20 dark:bg-slate-900/20 border-l-2 border-l-[#000080] rounded-lg p-5 hover:bg-white/40 dark:hover:bg-slate-900/40 transition-all flex flex-col justify-between cursor-pointer min-h-[110px] relative overflow-hidden group">
+                                        <div className="absolute -right-4 -bottom-4 opacity-30 transition-opacity group-hover:opacity-60">
                                             {ministry.icon}
                                         </div>
                                         <h3 className="font-bold text-[14px] text-gray-900 dark:text-slate-100 mb-3 leading-snug line-clamp-2 pr-4 relative z-10">{ministry.name}</h3>
@@ -299,12 +286,12 @@ export default function Home() {
                 </section>
 
                 {/* Highlighted Call to Action */}
-                <section className="py-32 bg-[#2E7D32] text-white overflow-hidden relative">
-                    <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                <section className="py-32 bg-[#000080] text-white overflow-hidden relative">
+                    <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] shadow-[inset_0_0_100px_rgba(0,0,0,0.5)]"></div>
                     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <h2 className="text-4xl md:text-5xl font-black mb-8 leading-tight">Ready to unlock government benefits targeted at your growth?</h2>
-                        <p className="text-lg md:text-xl font-medium text-green-50 mb-12 max-w-2xl mx-auto leading-relaxed">Join the myScheme ecosystem today. Answer a few questions about yourself and immediately see what you qualify for.</p>
-                        <Button asChild size="lg" className="bg-[#FF8F00] text-white hover:bg-[#e65100] h-16 px-10 text-xl font-bold shadow-xl shadow-black/20 hover:-translate-y-1 transition-transform border-2 border-[#FF8F00] hover:border-[#e65100]">
+                        <p className="text-lg md:text-xl font-medium text-blue-100 mb-12 max-w-2xl mx-auto leading-relaxed">Join the myScheme ecosystem today. Answer a few questions about yourself and immediately see what you qualify for.</p>
+                        <Button asChild size="lg" className="bg-[#FF9933] text-white hover:bg-[#e68a00] h-16 px-10 text-xl font-bold shadow-xl shadow-black/20 hover:-translate-y-1 transition-transform border-2 border-[#FF9933] hover:border-[#e68a00]">
                             <Link href="/schemes">
                                 Check Your Eligibility Now
                             </Link>
@@ -314,35 +301,35 @@ export default function Home() {
             </main>
 
             {/* Footer */}
-            <footer className="bg-gray-900 text-gray-400 py-20 border-t-8 border-[#2E7D32]">
+            <footer className="bg-slate-950 text-gray-400 py-24 relative z-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-12 text-center md:text-left">
                     <div>
                         <div className="flex items-center gap-4 justify-center md:justify-start mb-8">
-                            <div className="bg-[#2E7D32] p-2 rounded-lg">
+                            <div className="bg-[#000080] p-2 rounded-xl shadow-lg shadow-blue-500/10 border border-blue-400/20">
                                 <Sprout className="h-8 w-8 text-white" />
                             </div>
-                            <span className="font-bold text-2xl text-white">Krushi Sahayak</span>
+                            <span className="font-bold text-2xl text-white tracking-tight">Krushi Sahayak</span>
                         </div>
                         <p className="text-base leading-relaxed">Empowering farmers through technology and easy access to national initiatives.</p>
                     </div>
                     <div>
                         <h4 className="font-bold text-white text-xl mb-6">Quick Links</h4>
                         <ul className="space-y-4 text-base">
-                            <li><Link href="#" className="hover:text-white transition-colors">Find Schemes</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Platform FAQ</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Document Checklist</Link></li>
+                            <li><Link href="/find-schemes" className="hover:text-white transition-colors">Find Schemes</Link></li>
+                            <li><Link href="/faq" className="hover:text-white transition-colors">Platform FAQ</Link></li>
+                            <li><Link href="/document-checklist" className="hover:text-white transition-colors">Document Checklist</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h4 className="font-bold text-white text-xl mb-6">Support</h4>
                         <ul className="space-y-4 text-base">
-                            <li><Link href="#" className="hover:text-white transition-colors">Contact Us</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Terms of Use</Link></li>
+                            <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+                            <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                            <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Use</Link></li>
                         </ul>
                     </div>
                 </div>
-                <div className="max-w-7xl mx-auto px-4 mt-16 pt-8 border-t border-gray-800 text-center text-sm font-medium">
+                <div className="max-w-7xl mx-auto px-4 mt-16 pt-8 text-center text-sm font-medium opacity-50">
                     © {new Date().getFullYear()} Krushi Sahayak. Inspired by myScheme.gov.in architecture.
                 </div>
             </footer>

@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, CheckCircle2, ChevronRight, FileText, Info, Loader2, UploadCloud, Camera, MailCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileText, Info, Loader2, UploadCloud, Camera, MailCheck } from "lucide-react";
 import emailjs from '@emailjs/browser';
 import Tesseract from 'tesseract.js';
 
@@ -192,65 +192,40 @@ export default function ApplicationFormPage() {
             const farmerId = localStorage.getItem('krushiFarmerId');
             if (!farmerId) throw new Error("Farmer ID not found in session");
 
-            if (existingApplication && existingApplication.status === 'Returned') {
-                // Update existing application
-                const { error } = await supabase.from('applications').update({
-                    status: 'Pending',
-                    admin_feedback: null,
-                    submitted_data: {
-                        ...existingApplication.submitted_data,
-                        applicant_name: userData?.full_name || localStorage.getItem('krushiName') || 'Farmer Profile',
-                        applicant_email: userData?.linked_email || localStorage.getItem('krushiAuthEmail') || 'N/A',
-                        bank_details: {
-                            bank_name: bankName,
-                            ifsc_code: ifscCode,
-                            account_number: accountNumber
-                        },
-                        documents: landRecordFile ? [{
-                            name: landRecordFile.name,
-                            type: landRecordFile.type,
-                            data: await convertFileToBase64(landRecordFile)
-                        }] : (existingApplication.submitted_data.documents || [])
-                    },
-                    updated_at: new Date().toISOString()
-                }).eq('id', existingApplication.id);
+            const submittedData = {
+                reference_id: existingApplication?.submitted_data?.reference_id || `APP-${Math.random().toString(36).substring(2, 10).toUpperCase()}`,
+                applicant_name: userData?.full_name || localStorage.getItem('krushiName') || 'Farmer Profile',
+                applicant_email: userData?.linked_email || localStorage.getItem('krushiAuthEmail') || 'N/A',
+                bank_details: {
+                    bank_name: bankName,
+                    ifsc_code: ifscCode,
+                    account_number: accountNumber
+                },
+                documents: landRecordFile ? [{
+                    name: landRecordFile.name,
+                    type: landRecordFile.type,
+                    data: await convertFileToBase64(landRecordFile)
+                }] : (existingApplication?.submitted_data?.documents || [])
+            };
 
-                if (error) {
-                    console.error("Supabase Error:", error);
-                    throw error;
-                }
-                setApplicationRef(existingApplication.submitted_data.reference_id);
-            } else {
-                // Insert new application
-                const refId = `APP-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+            const response = await fetch('/api/applications', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    farmerId,
+                    schemeId: id,
+                    submittedData
+                })
+            });
 
-                const { error } = await supabase.from('applications').insert([{
-                    farmer_id: farmerId,
-                    scheme_id: id,
-                    status: 'Pending',
-                    submitted_data: {
-                        reference_id: refId,
-                        applicant_name: userData?.full_name || localStorage.getItem('krushiName') || 'Farmer Profile',
-                        applicant_email: userData?.linked_email || localStorage.getItem('krushiAuthEmail') || 'N/A',
-                        bank_details: {
-                            bank_name: bankName,
-                            ifsc_code: ifscCode,
-                            account_number: accountNumber
-                        },
-                        documents: landRecordFile ? [{
-                            name: landRecordFile.name,
-                            type: landRecordFile.type,
-                            data: await convertFileToBase64(landRecordFile)
-                        }] : []
-                    }
-                }]);
-
-                if (error) {
-                    console.error("Supabase Error:", error);
-                    throw error;
-                }
-                setApplicationRef(refId);
+            if (!response.ok) {
+                const errorData = await response.json();
+                console.error("API Error Response:", errorData);
+                throw new Error("Failed to submit via API");
             }
+
+            const result = await response.json();
+            setApplicationRef(submittedData.reference_id);
 
             setSubmitted(true);
         } catch (error) {
@@ -263,7 +238,7 @@ export default function ApplicationFormPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7] dark:bg-slate-950 text-[#2E7D32]">
+            <div className="min-h-screen flex items-center justify-center bg-transparent text-[#000080]">
                 <Loader2 className="w-8 h-8 animate-spin" />
             </div>
         );
@@ -273,7 +248,7 @@ export default function ApplicationFormPage() {
         return (
             <div className="min-h-screen bg-[#FDFBF7] dark:bg-slate-950 flex items-center justify-center p-4">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 max-w-md w-full text-center border border-gray-200 dark:border-slate-800 shadow-xl">
-                    <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/40 text-[#2E7D32] dark:text-green-500 rounded-full flex items-center justify-center mb-6">
+                    <div className="mx-auto w-16 h-16 bg-blue-100 dark:bg-blue-900/40 text-[#000080] dark:text-blue-400 rounded-full flex items-center justify-center mb-6">
                         <CheckCircle2 className="w-8 h-8" />
                     </div>
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">Application Submitted!</h2>
@@ -289,7 +264,7 @@ export default function ApplicationFormPage() {
                         </div>
                     </div>
                     <div className="mt-8 space-y-3">
-                        <Button onClick={() => router.push('/schemes')} className="w-full bg-[#16824D] hover:bg-[#126b3f]">
+                        <Button onClick={() => router.push('/schemes')} className="w-full bg-[#000080] hover:bg-[#000066]">
                             Browse More Schemes
                         </Button>
                         <Button onClick={handleSignOut} variant="outline" className="w-full bg-white dark:bg-slate-900">
@@ -304,8 +279,9 @@ export default function ApplicationFormPage() {
     return (
         <div className="min-h-screen flex flex-col font-sans bg-[#FDFBF7] dark:bg-slate-950 pb-20">
             {/* Header */}
-            <div className="bg-[#2E7D32] dark:bg-slate-900 text-white pt-8 pb-12 px-4 sm:px-6 lg:px-8 border-b dark:border-slate-800">
-                <div className="max-w-[800px] mx-auto">
+            <div className="bg-[#000080] text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b dark:border-slate-800">
+                <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] shadow-[inset_0_0_100px_rgba(0,0,0,0.5)]"></div>
+                <div className="max-w-[800px] mx-auto relative z-10">
                     <button
                         onClick={() => router.push(`/schemes/${id}`)}
                         className="flex items-center text-blue-100/80 hover:text-white mb-6 text-sm font-semibold transition-colors w-fit"
@@ -313,7 +289,7 @@ export default function ApplicationFormPage() {
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         Back to Scheme
                     </button>
-                    <h1 className="text-3xl font-bold text-white mb-2">Official Application Form</h1>
+                    <h1 className="text-3xl font-black text-white mb-2">Official Application Form</h1>
                     <p className="text-blue-100/80">Applying for: <span className="font-bold text-white">{schemeName}</span></p>
                 </div>
             </div>
@@ -323,7 +299,7 @@ export default function ApplicationFormPage() {
                 <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-gray-200 dark:border-slate-800 shadow-xl relative">
 
                     {/* Signed In Badge */}
-                    <div className="absolute top-0 right-8 -translate-y-1/2 bg-[#2E7D32] text-white px-4 py-1.5 rounded-full text-xs font-bold shadow flex items-center gap-2 border-2 border-white dark:border-slate-900">
+                    <div className="absolute top-0 right-8 -translate-y-1/2 bg-[#000080] text-white px-4 py-1.5 rounded-full text-xs font-bold shadow flex items-center gap-2 border-2 border-white dark:border-slate-900">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Authenticated via Aadhaar
                     </div>
 
@@ -344,7 +320,7 @@ export default function ApplicationFormPage() {
                             )}
 
                             <div className="space-y-6">
-                                <label className={`block border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer group ${aadhaarImage ? 'border-[#2E7D32] bg-[#2E7D32]/5' : 'border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:border-blue-400'}`}>
+                                <label className={`block border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer group ${aadhaarImage ? 'border-[#000080] bg-[#000080]/5' : 'border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:border-blue-400'}`}>
                                     <input
                                         type="file"
                                         className="hidden"
@@ -359,7 +335,7 @@ export default function ApplicationFormPage() {
                                     />
                                     {aadhaarImage ? (
                                         <div className="flex flex-col items-center justify-center">
-                                            <Camera className="w-8 h-8 text-[#2E7D32] mb-3" />
+                                            <Camera className="w-8 h-8 text-[#000080] mb-3" />
                                             <p className="font-bold text-gray-900 dark:text-slate-100 mb-1">Image Selected</p>
                                             <p className="text-sm text-gray-500">{aadhaarImage.name}</p>
                                         </div>
@@ -375,7 +351,7 @@ export default function ApplicationFormPage() {
                                 <Button
                                     onClick={handleOcrSubmit}
                                     disabled={!aadhaarImage || ocrLoading}
-                                    className="w-full h-12 text-lg font-bold bg-[#16824D] hover:bg-[#126b3f]"
+                                    className="w-full h-12 text-lg font-bold bg-[#000080] hover:bg-[#000066]"
                                 >
                                     {ocrLoading ? (
                                         <><Loader2 className="w-5 h-5 mr-3 animate-spin" /> Scanning Aadhaar...</>
@@ -389,7 +365,7 @@ export default function ApplicationFormPage() {
 
                     {authState === 'otp' && (
                         <div className="py-8 px-4 text-center max-w-lg mx-auto">
-                            <div className="w-20 h-20 bg-green-50 dark:bg-green-900/30 text-[#2E7D32] dark:text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/30 text-[#000080] dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-6">
                                 <MailCheck className="w-10 h-10" />
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">Enter Verification Code</h2>
@@ -421,7 +397,7 @@ export default function ApplicationFormPage() {
                                 <Button
                                     type="submit"
                                     disabled={otp.length !== 6 || ocrLoading}
-                                    className="w-full h-12 text-lg font-bold bg-[#16824D] hover:bg-[#126b3f]"
+                                    className="w-full h-12 text-lg font-bold bg-[#000080] hover:bg-[#000066]"
                                 >
                                     {ocrLoading ? (
                                         <><Loader2 className="w-5 h-5 mr-3 animate-spin" /> Verifying Code...</>
@@ -466,7 +442,7 @@ export default function ApplicationFormPage() {
                                             </h3>
                                             <p className="text-sm text-red-700 dark:text-red-300 mb-3">Your previous submission was reviewed by an administrator and requires changes:</p>
                                             <div className="bg-white dark:bg-slate-900 p-4 rounded-lg text-sm text-gray-800 dark:text-gray-200 border border-red-100 dark:border-red-800 font-medium">
-                                                "{existingApplication.admin_feedback}"
+                                                &quot;{existingApplication.admin_feedback}&quot;
                                             </div>
                                             <p className="text-sm text-red-700 dark:text-red-300 mt-4 italic">Please update your details or re-load the requested documents below.</p>
                                         </div>
@@ -503,7 +479,7 @@ export default function ApplicationFormPage() {
                                                     <Input value={userData?.district || ""} disabled className="bg-gray-50 dark:bg-slate-800/50 text-gray-500 font-medium" />
                                                 </div>
                                             </div>
-                                            <p className="text-xs text-[#16824D] dark:text-green-500 font-medium mt-2 flex items-center gap-1">
+                                            <p className="text-xs text-[#000080] dark:text-blue-400 font-medium mt-2 flex items-center gap-1">
                                                 <Info className="w-3 h-3" /> Note: These details are securely fetched from your Aadhaar registry and cannot be altered here.
                                             </p>
                                         </div>
@@ -531,7 +507,7 @@ export default function ApplicationFormPage() {
                                                     </div>
                                                 </div>
 
-                                                <label className={`block border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer group ${landRecordFile ? 'border-[#2E7D32] bg-[#2E7D32]/5' : 'border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:border-blue-400 dark:hover:border-blue-500'}`}>
+                                                <label className={`block border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer group ${landRecordFile ? 'border-[#000080] bg-[#000080]/5' : 'border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:border-blue-400 dark:hover:border-blue-500'}`}>
                                                     <input
                                                         type="file"
                                                         className="hidden"
@@ -545,10 +521,10 @@ export default function ApplicationFormPage() {
                                                     />
                                                     {landRecordFile ? (
                                                         <div className="flex flex-col items-center justify-center">
-                                                            <div className="w-16 h-16 bg-[#2E7D32]/10 text-[#2E7D32] rounded-full flex items-center justify-center mx-auto mb-4">
+                                                            <div className="w-16 h-16 bg-[#000080]/10 text-[#000080] rounded-full flex items-center justify-center mx-auto mb-4">
                                                                 <CheckCircle2 className="w-8 h-8" />
                                                             </div>
-                                                            <p className="font-bold text-lg text-[#2E7D32] mb-1">File Attached Successfully</p>
+                                                            <p className="font-bold text-lg text-[#000080] mb-1">File Attached Successfully</p>
                                                             <p className="text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 px-4 py-1.5 rounded-full inline-flex items-center gap-2">
                                                                 <FileText className="w-4 h-4 text-gray-400" />
                                                                 {landRecordFile.name}
@@ -571,9 +547,9 @@ export default function ApplicationFormPage() {
 
                                         {/* Submission */}
                                         <div className="pt-6 border-t border-gray-100 dark:border-slate-800">
-                                            <Label className="flex items-start gap-3 cursor-pointer p-4 rounded-xl border border-[#2E7D32]/20 bg-[#2E7D32]/5 mb-6">
+                                            <Label className="flex items-start gap-3 cursor-pointer p-4 rounded-xl border border-[#000080]/20 bg-[#000080]/5 mb-6">
                                                 <div className="mt-0.5">
-                                                    <input type="checkbox" required className="w-4 h-4 cursor-pointer accent-[#2E7D32]" />
+                                                    <input type="checkbox" required className="w-4 h-4 cursor-pointer accent-[#000080]" />
                                                 </div>
                                                 <span className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
                                                     I hereby declare that all the information provided above is true and correct to the best of my knowledge. I understand that my application is subject to verification.

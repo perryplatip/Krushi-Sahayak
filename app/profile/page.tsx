@@ -7,7 +7,6 @@ import {
     ArrowLeft,
     User,
     Bell,
-    FileCheck,
     FileText,
     LogOut,
     Bookmark,
@@ -81,16 +80,6 @@ function ProfileContent() {
         }
     }, [router]);
 
-    useEffect(() => {
-        if (activeTab === 'profiles' && session?.role === 'farmer') {
-            loadProfiles();
-        } else if (activeTab === 'activity') {
-            loadActivities();
-        } else if (activeTab === 'applications') {
-            loadApplications();
-        }
-    }, [activeTab, session]);
-
     const loadProfiles = async () => {
         setLoadingProfiles(true);
         const farmerId = localStorage.getItem('krushiFarmerId');
@@ -133,6 +122,16 @@ function ProfileContent() {
         setLoadingApps(false);
     };
 
+    useEffect(() => {
+        if (activeTab === 'profiles' && session?.role === 'farmer') {
+            loadProfiles();
+        } else if (activeTab === 'activity') {
+            loadActivities();
+        } else if (activeTab === 'applications') {
+            loadApplications();
+        }
+    }, [activeTab, session]);
+
     const handleActivateProfile = (profile: any) => {
         localStorage.setItem('krushiSchemePreferences', JSON.stringify(profile.preferences));
         router.push('/schemes');
@@ -168,13 +167,13 @@ function ProfileContent() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FDFBF7] dark:bg-slate-950 font-sans flex text-gray-900 dark:text-gray-100">
+        <div className="min-h-screen bg-white dark:bg-slate-950 font-sans flex text-gray-900 dark:text-gray-100">
 
             {/* Sidebar Navigation */}
             <aside className="w-[280px] bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col p-6 sticky top-0 h-screen">
                 <button
                     onClick={() => router.back()}
-                    className="flex items-center text-[#5552db] dark:text-[#7f7cf1] font-medium text-sm hover:underline mb-10 w-fit"
+                    className="flex items-center text-[#000080] dark:text-blue-400 font-medium text-sm hover:underline mb-10 w-fit"
                 >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Back
@@ -257,7 +256,7 @@ function ProfileContent() {
                                         <h2 className="text-xl font-bold uppercase tracking-wide text-gray-900 dark:text-white">
                                             {session.name}
                                         </h2>
-                                        <span className="px-3 py-0.5 rounded-full border-2 border-[#16824D] text-[#16824D] text-xs font-bold lowercase tracking-wider bg-white dark:bg-slate-900 dark:border-green-500 dark:text-green-500">
+                                        <span className="px-3 py-0.5 rounded-full border-2 border-[#000080] text-[#000080] text-xs font-bold lowercase tracking-wider bg-white dark:bg-slate-900 dark:border-blue-400 dark:text-blue-400">
                                             {session.role}
                                         </span>
                                     </div>
@@ -314,10 +313,10 @@ function ProfileContent() {
                         {session.role === 'farmer' && (
                             <div className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-6 flex items-center justify-between">
                                 <div className="flex items-center text-gray-600 dark:text-gray-300 font-bold">
-                                    <Users className="w-5 h-5 mr-3 text-[#16824D]" />
+                                    <Users className="w-5 h-5 mr-3 text-[#000080]" />
                                     Saved Scheme Profiles
                                 </div>
-                                <Button onClick={() => setActiveTab('profiles')} variant="ghost" className="text-[#16824D] font-bold hover:bg-[#16824D]/10">
+                                <Button onClick={() => setActiveTab('profiles')} variant="ghost" className="text-[#000080] font-bold hover:bg-[#000080]/10">
                                     Manage Profiles →
                                 </Button>
                             </div>
@@ -338,13 +337,13 @@ function ProfileContent() {
                                 <div className="flex items-center justify-center text-gray-500 font-medium h-32">Loading activities...</div>
                             ) : activities.length === 0 ? (
                                 <div className="flex items-center justify-center text-gray-400 dark:text-gray-600 font-medium h-32">
-                                    You don't have any bookmarks
+                                    You don&apos;t have any bookmarks
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {activities.map(act => (
-                                        <Link key={act.id} href={`/schemes/${act.scheme_id}`} className="block bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl border border-gray-100 dark:border-slate-800 hover:border-[#16824D] transition-colors group flex flex-col justify-between">
-                                            <h4 className="font-bold text-gray-900 dark:text-gray-100 mb-4 group-hover:text-[#16824D] line-clamp-2">{act.schemes?.name || 'Unknown Scheme'}</h4>
+                                        <Link key={act.id} href={`/schemes/${act.scheme_id}`} className="block bg-gray-50 dark:bg-slate-800/50 p-4 rounded-xl border border-gray-100 dark:border-slate-800 hover:border-[#000080] transition-colors group flex flex-col justify-between">
+                                            <h4 className="font-bold text-gray-900 dark:text-gray-100 mb-4 group-hover:text-[#000080] line-clamp-2">{act.schemes?.name || 'Unknown Scheme'}</h4>
                                             <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Bookmarked on {new Date(act.created_at).toLocaleDateString()}</p>
                                         </Link>
                                     ))}
@@ -364,7 +363,7 @@ function ProfileContent() {
                                 <div className="flex items-center justify-center text-gray-500 font-medium h-32">Loading applications...</div>
                             ) : applications.length === 0 ? (
                                 <div className="flex items-center justify-center text-gray-400 dark:text-gray-600 font-medium h-32">
-                                    You haven't submitted any applications yet
+                                    You haven&apos;t submitted any applications yet
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -373,18 +372,18 @@ function ProfileContent() {
 
                                             {/* Status Accent Bar */}
                                             <div className={`absolute left-0 top-0 bottom-0 w-1 ${app.status === 'Approved' ? 'bg-green-500' :
-                                                    app.status === 'Returned' ? 'bg-amber-500' :
-                                                        app.status === 'Denied' ? 'bg-red-500' :
-                                                            'bg-[#16824D]'
+                                                app.status === 'Returned' ? 'bg-amber-500' :
+                                                    app.status === 'Denied' ? 'bg-red-500' :
+                                                        'bg-[#16824D]'
                                                 }`} />
 
                                             <div className="pl-3 space-y-2 flex-1">
                                                 <div className="flex flex-wrap items-center gap-3">
                                                     <h4 className="font-bold text-lg text-gray-900 dark:text-gray-100 line-clamp-1">{app.schemes?.name || 'Unknown Scheme'}</h4>
                                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${app.status === 'Approved' ? 'bg-green-100 text-green-700 border border-green-200' :
-                                                            app.status === 'Returned' ? 'bg-amber-100 text-amber-700 border border-amber-200' :
-                                                                app.status === 'Denied' ? 'bg-red-100 text-red-700 border border-red-200' :
-                                                                    'bg-blue-100 text-blue-700 border border-blue-200'
+                                                        app.status === 'Returned' ? 'bg-amber-100 text-amber-700 border border-amber-200' :
+                                                            app.status === 'Denied' ? 'bg-red-100 text-red-700 border border-red-200' :
+                                                                'bg-blue-100 text-blue-700 border border-blue-200'
                                                         }`}>
                                                         {app.status}
                                                     </span>
@@ -394,6 +393,15 @@ function ProfileContent() {
                                                     <p>&bull;</p>
                                                     <p>Submitted: <span className="text-gray-900 dark:text-slate-300">{new Date(app.created_at).toLocaleDateString()}</span></p>
                                                 </div>
+
+                                                {/* Blockchain Verification Badge */}
+                                                {app.submitted_data?.tx_hash && (
+                                                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800/50 rounded-md text-xs font-bold cursor-help" title="Cryptographically secured on blockchain">
+                                                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                                                        <span>On-Chain Verified</span>
+                                                        <span className="font-mono text-[10px] ml-1 opacity-70">({app.submitted_data.tx_hash.substring(0, 6)}...{app.submitted_data.tx_hash.substring(app.submitted_data.tx_hash.length - 4)})</span>
+                                                    </div>
+                                                )}
 
                                                 {/* If Returned, Show Feedback Inline */}
                                                 {app.status === 'Returned' && app.admin_feedback && (
@@ -440,7 +448,7 @@ function ProfileContent() {
                     <div className="animate-in fade-in duration-300">
                         <div className="flex justify-between items-center mb-8">
                             <h1 className="text-2xl font-black text-[#1F2937] dark:text-white">My Profiles</h1>
-                            <Button asChild className="bg-[#16824D] hover:bg-[#126b3f] text-white">
+                            <Button asChild className="bg-[#000080] hover:bg-[#000066] text-white">
                                 <Link href="/find-schemes">Create New Profile</Link>
                             </Button>
                         </div>
@@ -450,11 +458,11 @@ function ProfileContent() {
                                 <p className="text-gray-500 font-medium col-span-full">Loading profiles...</p>
                             ) : farmerProfiles.length === 0 ? (
                                 <div className="col-span-full bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 p-8 text-center text-gray-500 font-medium">
-                                    You don't have any saved profiles yet.
+                                    You don&apos;t have any saved profiles yet.
                                 </div>
                             ) : (
                                 farmerProfiles.map((profile) => (
-                                    <div key={profile.id} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 flex flex-col hover:border-green-300 dark:hover:border-green-800 transition-colors group">
+                                    <div key={profile.id} className="bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm p-5 flex flex-col hover:border-blue-300 dark:hover:border-blue-800 transition-colors group">
                                         <h3 className="font-bold text-lg mb-2 text-gray-900 dark:text-white truncate" title={profile.profile_name}>{profile.profile_name}</h3>
                                         <div className="text-sm text-gray-500 dark:text-gray-400 mb-6 flex-1 space-y-2">
                                             <p className="flex justify-between"><span className="font-semibold text-gray-700 dark:text-gray-300">State:</span> {profile.preferences.state || 'All'}</p>
@@ -463,7 +471,7 @@ function ProfileContent() {
                                         </div>
                                         <div className="flex justify-between items-center pt-4 border-t border-gray-100 dark:border-slate-800 mt-auto">
                                             <Button variant="ghost" size="sm" onClick={() => handleEditProfile(profile)} className="text-blue-600 hover:text-blue-800 dark:hover:text-blue-400 font-bold px-2 hover:bg-blue-50 dark:hover:bg-blue-900/20">Edit</Button>
-                                            <Button size="sm" onClick={() => handleActivateProfile(profile)} className="bg-[#16824D] hover:bg-[#126b3f] text-white font-bold px-4">Activate</Button>
+                                            <Button size="sm" onClick={() => handleActivateProfile(profile)} className="bg-[#000080] hover:bg-[#000066] text-white font-bold px-4">Activate</Button>
                                             <Button variant="ghost" size="sm" onClick={() => requestDeleteProfile(profile.id, profile.profile_name)} className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 px-2 group-hover:block" title="Delete Profile">
                                                 <Trash className="w-4 h-4" />
                                             </Button>
@@ -483,7 +491,7 @@ function ProfileContent() {
                                 <AlertCircle className="w-5 h-5" /> Delete Profile
                             </DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete the profile <strong>"{profileToDelete?.name}"</strong>? This action cannot be undone.
+                                Are you sure you want to delete the profile <strong>&quot;{profileToDelete?.name}&quot;</strong>? This action cannot be undone.
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter className="flex sm:justify-end gap-2 mt-4">
@@ -502,7 +510,7 @@ function ProfileContent() {
 
 export default function ProfilePage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#FDFBF7] dark:bg-slate-950 flex items-center justify-center">Loading...</div>}>
+        <Suspense fallback={<div className="min-h-screen bg-transparent flex items-center justify-center">Loading...</div>}>
             <ProfileContent />
         </Suspense>
     );

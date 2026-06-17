@@ -128,16 +128,17 @@ export default function SchemeDetailsPage() {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDFBF7] dark:bg-slate-950 px-4">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-4">Scheme Not Found</h2>
-                <Button onClick={() => router.push('/schemes')}>Back to Schemes</Button>
+                <Button onClick={() => router.push('/schemes')} className="bg-[#000080] hover:bg-[#000066] text-white">Back to Schemes</Button>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-[#FDFBF7] dark:bg-slate-950">
+        <div className="min-h-screen flex flex-col font-sans bg-white dark:bg-slate-950">
             {/* Header Area */}
-            <div className="bg-[#2E7D32] dark:bg-slate-900 text-white pt-8 pb-12 px-4 sm:px-6 lg:px-8 border-b dark:border-slate-800">
-                <div className="max-w-[1200px] mx-auto">
+            <div className="bg-[#000080] text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b dark:border-slate-800">
+                <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] shadow-[inset_0_0_100px_rgba(0,0,0,0.5)]"></div>
+                <div className="max-w-[1200px] mx-auto relative z-10">
                     {/* Breadcrumbs */}
                     <div className="flex items-center gap-2 text-sm text-blue-100/70 mb-8 font-medium">
                         <Link href="/" className="hover:text-white transition-colors">Home</Link>
@@ -156,7 +157,7 @@ export default function SchemeDetailsPage() {
                         Back
                     </button>
 
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6 leading-tight max-w-4xl">
+                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-6 leading-tight max-w-4xl">
                         {scheme.name}
                     </h1>
 
@@ -189,25 +190,25 @@ export default function SchemeDetailsPage() {
                         <nav className="flex flex-col">
                             <button
                                 onClick={() => scrollTo('details')}
-                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'details' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'details' ? 'bg-[#000080]/10 text-[#000080] dark:bg-blue-500/10 dark:text-blue-400 border-l-4 border-[#000080] dark:border-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
                             >
                                 <Info className="w-4 h-4" /> Details
                             </button>
                             <button
                                 onClick={() => scrollTo('eligibility')}
-                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'eligibility' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'eligibility' ? 'bg-[#000080]/10 text-[#000080] dark:bg-blue-500/10 dark:text-blue-400 border-l-4 border-[#000080] dark:border-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
                             >
                                 <CheckCircle2 className="w-4 h-4" /> Eligibility
                             </button>
                             <button
                                 onClick={() => scrollTo('documents')}
-                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'documents' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'documents' ? 'bg-[#000080]/10 text-[#000080] dark:bg-blue-500/10 dark:text-blue-400 border-l-4 border-[#000080] dark:border-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
                             >
                                 <FileStack className="w-4 h-4" /> Required Documents
                             </button>
                             <button
                                 onClick={() => scrollTo('application-process')}
-                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'application-process' ? 'bg-[#2E7D32]/10 text-[#2E7D32] dark:bg-green-500/10 dark:text-green-500 border-l-4 border-[#2E7D32] dark:border-green-500' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
+                                className={`text-left px-5 py-4 font-bold text-sm flex items-center gap-3 transition-colors ${activeSection === 'application-process' ? 'bg-[#000080]/10 text-[#000080] dark:bg-blue-500/10 dark:text-blue-400 border-l-4 border-[#000080] dark:border-blue-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 border-l-4 border-transparent'}`}
                             >
                                 <LayoutList className="w-4 h-4" /> Application Process
                             </button>
@@ -220,8 +221,8 @@ export default function SchemeDetailsPage() {
 
                     {/* Details Section */}
                     <section id="details" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
-                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
-                            <Info className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Details
+                        <h2 className="text-2xl font-bold text-[#000080] dark:text-blue-400 mb-6 flex items-center gap-3">
+                            <Info className="w-6 h-6 text-[#000080] dark:text-blue-400" /> Details
                         </h2>
                         <div className="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
                             <p>{scheme.description}</p>
@@ -241,8 +242,8 @@ export default function SchemeDetailsPage() {
 
                     {/* Eligibility Section */}
                     <section id="eligibility" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
-                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
-                            <CheckCircle2 className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Eligibility Criteria
+                        <h2 className="text-2xl font-bold text-[#000080] dark:text-blue-400 mb-6 flex items-center gap-3">
+                            <CheckCircle2 className="w-6 h-6 text-[#000080] dark:text-blue-400" /> Eligibility Criteria
                         </h2>
 
                         <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-xl p-5 border border-blue-100 dark:border-blue-900/30 mb-8">
@@ -256,21 +257,21 @@ export default function SchemeDetailsPage() {
                                 <div>
                                     <p className="text-sm text-gray-500 mb-1 font-medium">Age Requirement</p>
                                     <p className="font-bold text-gray-900 dark:text-slate-200 flex items-center gap-2">
-                                        <span className="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                                        <span className="w-2 h-2 rounded-full bg-[#000080]"></span>
                                         {scheme.min_age} to {scheme.max_age} Years
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500 mb-1 font-medium">Gender Requirement</p>
                                     <p className="font-bold text-gray-900 dark:text-slate-200 flex items-center gap-2">
-                                        <span className="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                                        <span className="w-2 h-2 rounded-full bg-[#000080]"></span>
                                         {scheme.gender || "All Genders"}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500 mb-1 font-medium">Residence</p>
                                     <p className="font-bold text-gray-900 dark:text-slate-200 flex items-center gap-2">
-                                        <span className="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                                        <span className="w-2 h-2 rounded-full bg-[#000080]"></span>
                                         {Array.isArray(scheme.residence) ? scheme.residence.join(", ") : (scheme.residence || "Both")}
                                     </p>
                                 </div>
@@ -303,8 +304,8 @@ export default function SchemeDetailsPage() {
 
                     {/* Required Documents Section */}
                     <section id="documents" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
-                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
-                            <FileStack className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Required Documents
+                        <h2 className="text-2xl font-bold text-[#000080] dark:text-blue-400 mb-6 flex items-center gap-3">
+                            <FileStack className="w-6 h-6 text-[#000080] dark:text-blue-400" /> Required Documents
                         </h2>
 
                         <div className="space-y-3">
@@ -322,8 +323,8 @@ export default function SchemeDetailsPage() {
 
                     {/* Application Process */}
                     <section id="application-process" className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-gray-200 dark:border-slate-800 shadow-sm scroll-mt-24">
-                        <h2 className="text-2xl font-bold text-[#2E7D32] dark:text-green-500 mb-6 flex items-center gap-3">
-                            <LayoutList className="w-6 h-6 text-[#2E7D32] dark:text-green-500" /> Application Process
+                        <h2 className="text-2xl font-bold text-[#000080] dark:text-blue-400 mb-6 flex items-center gap-3">
+                            <LayoutList className="w-6 h-6 text-[#000080] dark:text-blue-400" /> Application Process
                         </h2>
 
                         <div className="space-y-6">
@@ -340,7 +341,7 @@ export default function SchemeDetailsPage() {
                             <div className="mt-8 flex flex-col sm:flex-row gap-4">
                                 <button
                                     onClick={() => router.push(`/login?redirect=/schemes/${id}/apply`)}
-                                    className="inline-flex items-center justify-center bg-[#2E7D32] hover:bg-[#1b5e20] text-white px-8 py-3 rounded-lg font-bold transition-colors shadow-sm flex-1 sm:flex-none"
+                                    className="inline-flex items-center justify-center bg-[#000080] hover:bg-[#000066] text-white px-8 py-3 rounded-lg font-bold transition-all shadow-lg shadow-blue-900/10 hover:-translate-y-0.5 flex-1 sm:flex-none"
                                 >
                                     Apply for this Scheme <ChevronRight className="w-5 h-5 ml-2" />
                                 </button>

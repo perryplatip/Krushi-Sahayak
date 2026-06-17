@@ -4,27 +4,28 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Filter, ClipboardList, PenSquare, EyeOff, Eye, FileText, ArrowUpDown } from "lucide-react";
+import { Plus, Search, ClipboardList, PenSquare, EyeOff, Eye, FileText } from "lucide-react";
 import { Input } from "@/components/ui/input";
+
+interface Scheme {
+    id: string;
+    name: string;
+    description: string;
+    category: string;
+    state: string;
+    created_at: string;
+    is_active?: boolean;
+}
 
 export default function AdminSchemesPage() {
     const router = useRouter();
-    const [schemes, setSchemes] = useState<any[]>([]);
+    const [schemes, setSchemes] = useState<Scheme[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
 
     // Filters
     const [categoryFilter, setCategoryFilter] = useState("All");
     const [stateFilter, setStateFilter] = useState("All");
-
-    useEffect(() => {
-        const role = localStorage.getItem('krushiRole');
-        if (role !== 'admin') {
-            router.push('/');
-            return;
-        }
-        fetchSchemes();
-    }, [router]);
 
     const fetchSchemes = async () => {
         setLoading(true);
@@ -38,6 +39,18 @@ export default function AdminSchemesPage() {
         }
         setLoading(false);
     };
+
+    useEffect(() => {
+        const role = localStorage.getItem('krushiRole');
+        if (role !== 'admin') {
+            router.push('/');
+            return;
+        }
+        const loadData = async () => {
+            await fetchSchemes();
+        };
+        loadData();
+    }, [router]);
 
     const toggleSchemeVisibility = async (id: string, currentStatus: boolean) => {
         // In a real app, you'd add an `is_active` boolean column to the schemes table
@@ -118,7 +131,7 @@ export default function AdminSchemesPage() {
                             <ClipboardList className="w-8 h-8 text-gray-400" />
                         </div>
                         <h3 className="font-bold text-gray-900 dark:text-slate-100 text-lg mb-1">No Schemes Found</h3>
-                        <p className="text-gray-500 font-medium max-w-sm">Try adjusting your search or filters to find what you're looking for.</p>
+                        <p className="text-gray-500 font-medium max-w-sm">Try adjusting your search or filters to find what you&apos;re looking for.</p>
                     </div>
                 ) : (
                     <table className="w-full text-sm text-left">
@@ -153,14 +166,14 @@ export default function AdminSchemesPage() {
                                         </td>
                                         <td className="px-6 py-4 text-gray-600 dark:text-gray-400 font-medium">
                                             {scheme.state === 'Central' ? (
-                                                <span className="text-[#16824D] dark:text-green-500 font-bold">Central</span>
+                                                <span className="text-[#000080] dark:text-blue-400 font-bold">Central</span>
                                             ) : (
                                                 scheme.state || 'All India'
                                             )}
                                         </td>
                                         <td className="px-6 py-4 text-center">
                                             <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${isActive
-                                                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800'
+                                                ? 'bg-blue-100 text-[#000080] dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
                                                 : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400 border border-gray-200 dark:border-gray-700'}`}>
                                                 {isActive ? 'Public' : 'Hidden'}
                                             </span>

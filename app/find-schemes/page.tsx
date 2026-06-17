@@ -164,7 +164,7 @@ export default function FindSchemesPage() {
     const missingFieldsCount = STEPS.length - Object.keys(answers).length;
 
     return (
-        <div className="min-h-screen bg-[#FDFBF7] dark:bg-slate-950 flex flex-col items-center py-12 px-4 shadow-inner">
+        <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col items-center py-12 px-4 shadow-inner">
             <div className="w-full max-w-4xl">
 
                 <button
@@ -196,19 +196,19 @@ export default function FindSchemesPage() {
                                 ? 'bg-red-50 text-red-600 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800 scale-105'
                                 : isProcessing
                                     ? 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800 opacity-70 cursor-wait'
-                                    : 'bg-green-50 hover:bg-green-100 dark:bg-green-900/20 dark:hover:bg-green-900/40 border-green-200 dark:border-green-800/50 text-green-700 dark:text-green-400'
-                                }`}
+                                    : 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 border-blue-200 dark:border-blue-800/50 text-[#000080] dark:text-blue-400'
+                                } shadow-md hover:shadow-lg transition-all font-bold group scale-100 hover:scale-[1.02] active:scale-[0.98] border-2 flex items-center gap-3 px-10 py-5 rounded-full`}
                         >
                             <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform ${isRecording
                                 ? 'bg-red-100 dark:bg-red-900/50 animate-pulse'
                                 : isProcessing
                                     ? 'bg-amber-100 dark:bg-amber-900/50'
-                                    : 'bg-green-100 dark:bg-green-900/50 group-hover:scale-110'
+                                    : 'bg-blue-100 dark:bg-blue-900/50 group-hover:scale-110'
                                 }`}>
                                 {isProcessing ? (
                                     <div className="w-5 h-5 border-2 border-amber-500 border-t-transparent dark:border-amber-400 dark:border-t-transparent rounded-full animate-spin" />
                                 ) : (
-                                    <Mic className={`w-5 h-5 ${isRecording ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`} />
+                                    <Mic className={`w-5 h-5 ${isRecording ? 'text-red-600 dark:text-red-400' : 'text-[#000080] dark:text-blue-400'}`} />
                                 )}
                             </div>
                             <span className="text-lg">
@@ -235,7 +235,7 @@ export default function FindSchemesPage() {
 
                     {extractedAnswers && Object.keys(extractedAnswers).length > 0 && (
                         <div className="mt-4 w-full max-w-2xl mx-auto p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/50 animate-in fade-in slide-in-from-top-4">
-                            <div className="text-[10px] font-bold text-green-700 dark:text-green-500 mb-3 uppercase tracking-wider text-center flex items-center justify-center gap-1">
+                            <div className="text-[10px] font-bold text-blue-700 dark:text-blue-500 mb-3 uppercase tracking-wider text-center flex items-center justify-center gap-1">
                                 <Sparkles className="w-3 h-3" />
                                 Automatically Filled {Object.keys(extractedAnswers).length} Fields
                             </div>
@@ -244,8 +244,8 @@ export default function FindSchemesPage() {
                                     const stepConfig = STEPS.find(s => s.id === key);
                                     const StepIcon = stepConfig?.icon || CheckCircle2;
                                     return (
-                                        <div key={key} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-green-200 dark:border-green-700/50 px-3 py-1.5 rounded-full shadow-sm animate-in zoom-in">
-                                            <StepIcon className="w-4 h-4 text-[#16824D] dark:text-green-500" />
+                                        <div key={key} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-700/50 px-3 py-1.5 rounded-full shadow-sm animate-in zoom-in">
+                                            <StepIcon className="w-4 h-4 text-[#000080] dark:text-blue-400" />
                                             <span className="text-sm font-bold text-gray-800 dark:text-gray-200">{value}</span>
                                         </div>
                                     );
@@ -259,7 +259,7 @@ export default function FindSchemesPage() {
                 <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-gray-100 dark:border-slate-800 p-8 md:p-10 mb-8 animate-in slide-in-from-bottom-8 duration-700">
                     <div className="flex items-center justify-between mb-8 border-b pb-4 dark:border-slate-800">
                         <h2 className="text-2xl font-black text-gray-900 dark:text-white">Profile Details</h2>
-                        <span className={`text-sm font-bold px-3 py-1 rounded-full ${missingFieldsCount === 0 ? 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400'}`}>
+                        <span className={`text-sm font-bold px-3 py-1 rounded-full ${missingFieldsCount === 0 ? 'bg-blue-100 text-[#000080] dark:bg-blue-900/50 dark:text-blue-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400'}`}>
                             {missingFieldsCount === 0 ? "Complete" : `${STEPS.length - missingFieldsCount}/${STEPS.length} Filled`}
                         </span>
                     </div>
@@ -278,11 +278,11 @@ export default function FindSchemesPage() {
                                 <div key={step.id} className="flex flex-col gap-3 relative">
                                     <label className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <Icon className={`w-4 h-4 ${answers[step.id] ? 'text-[#16824D] dark:text-green-500' : 'text-gray-400 dark:text-slate-500'}`} />
+                                            <Icon className={`w-4 h-4 ${answers[step.id] ? 'text-[#000080] dark:text-blue-400' : 'text-gray-400 dark:text-slate-500'}`} />
                                             {step.title}
                                         </div>
                                         {extractedHighlight && (
-                                            <span className="text-[10px] uppercase font-black text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2 py-0.5 rounded-full animate-pulse">Auto-Filled</span>
+                                            <span className="text-[10px] uppercase font-black text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full animate-pulse">Auto-Filled</span>
                                         )}
                                     </label>
 
@@ -291,7 +291,7 @@ export default function FindSchemesPage() {
                                             value={answers[step.id] || ""}
                                             onChange={(e) => handleSelectOption(step.id, e.target.value)}
                                             className={`w-full p-4 rounded-xl border-2 transition-colors duration-200 outline-none font-semibold text-gray-800 dark:text-gray-200 appearance-none bg-white dark:bg-slate-900
-                                                ${extractedHighlight ? 'border-green-400 ring-4 ring-green-100 dark:ring-green-900/20 shadow-md' : answers[step.id] ? 'border-[#16824D] dark:border-green-500' : 'border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600'}
+                                                ${extractedHighlight ? 'border-blue-400 ring-4 ring-blue-100 dark:ring-blue-900/20 shadow-md' : answers[step.id] ? 'border-[#000080] dark:border-blue-500' : 'border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600'}
                                             `}
                                         >
                                             <option value="" disabled>Select your state...</option>
@@ -306,7 +306,7 @@ export default function FindSchemesPage() {
                                                     className={`
                                                         px-4 py-2.5 rounded-xl border-2 text-sm font-bold transition-all duration-200
                                                         ${answers[step.id] === option
-                                                            ? extractedHighlight ? 'border-green-400 bg-green-50 text-green-700 dark:bg-green-900/40 dark:border-green-400 dark:text-green-400 shadow-md' : 'border-[#16824D] bg-[#16824D]/5 text-[#16824D] dark:bg-green-900/20 dark:border-green-500 dark:text-green-500'
+                                                            ? extractedHighlight ? 'border-blue-400 bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:border-blue-400 dark:text-blue-400 shadow-md' : 'border-[#000080] bg-[#000080]/5 text-[#000080] dark:bg-blue-900/20 dark:border-blue-500 dark:text-blue-500'
                                                             : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-400 dark:hover:border-slate-500'}
                                                     `}
                                                 >
@@ -322,7 +322,7 @@ export default function FindSchemesPage() {
                                             placeholder={`Enter your ${step.title.toLowerCase()}`}
                                             className={`
                                                 w-full p-4 rounded-xl border-2 transition-all duration-200 outline-none font-semibold text-gray-800 dark:text-gray-200 bg-white dark:bg-slate-900
-                                                ${extractedHighlight ? 'border-green-400 ring-4 ring-green-100 dark:ring-green-900/20 shadow-md' : answers[step.id] ? 'border-[#16824D] dark:border-green-500' : 'border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600'}
+                                                ${extractedHighlight ? 'border-blue-400 ring-4 ring-blue-100 dark:ring-blue-900/20 shadow-md' : answers[step.id] ? 'border-[#000080] dark:border-blue-500' : 'border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600'}
                                             `}
                                         />
                                     )}
@@ -342,7 +342,7 @@ export default function FindSchemesPage() {
                         className={`
                             px-8 py-6 rounded-full font-black text-lg text-white shadow-xl transition-all group flex gap-2 ml-auto
                             ${missingFieldsCount === 0
-                                ? 'bg-[#16824D] hover:bg-[#12683D] dark:bg-green-600 dark:hover:bg-green-700 hover:scale-105'
+                                ? 'bg-[#000080] hover:bg-[#000066] dark:bg-blue-600 dark:hover:bg-blue-700 hover:scale-105'
                                 : 'bg-gray-800 hover:bg-gray-900 dark:bg-slate-700 dark:hover:bg-slate-600'}
                         `}
                     >
